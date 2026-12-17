@@ -1,5 +1,6 @@
 const { DatabaseSync } = require("node:sqlite");
-const { apply, days } = require("../web/logic.js");
+const manageClients = require("../web/crm.js");
+const { apply, days, crmOps } = require("../web/logic.js");
 const { createHash } = require("node:crypto");
 const digest = (key) => createHash("sha256").update(key).digest("hex");
 
@@ -12,6 +13,7 @@ function storage(filename) {
  );
  CREATE INDEX IF NOT EXISTS reservation_day ON reservations(day);
  CREATE INDEX IF NOT EXISTS reservation_review ON reservations(visible);
+ CREATE TABLE IF NOT EXISTS clients(id TEXT PRIMARY KEY, profile TEXT NOT NULL);
  CREATE TABLE IF NOT EXISTS schedule(day TEXT PRIMARY KEY, settings TEXT NOT NULL);
  CREATE TABLE IF NOT EXISTS events(seq INTEGER PRIMARY KEY, stamp INTEGER NOT NULL, action TEXT NOT NULL, day TEXT NOT NULL, reservation TEXT);`);
   const insert = db.prepare(
@@ -75,6 +77,33 @@ function storage(filename) {
     const { op, day, key } = a;
     if (typeof day !== "string" || !days(true).includes(day))
       throw Error("date");
+    if (crmOps.includes(op)) {
+      if (!staff) throw Error("auth");
+      return transaction(op !== "crm", () => {
+        const clients = db
+          .prepare("SELECT profile FROM clients ORDER BY rowid DESC")
+          .all()
+          .map((row) => JSON.parse(row.profile));
+        const orders =
+          op === "crm" || op === "linkTicket"
+            ? db
+                .prepare(
+                  "SELECT details FROM reservations ORDER BY day DESC,rowid DESC",
+                )
+                .all()
+                .map((row) => JSON.parse(row.details))
+            : [];
+        const result = manageClients(clients, orders, a);
+        if (op === "deleteClient")
+          db.prepare("DELETE FROM clients WHERE id=?").run(a.id);
+        else if (op !== "crm")
+          db.prepare("INSERT OR REPLACE INTO clients VALUES(?,?)").run(
+            result.id,
+            JSON.stringify(clients.find((c) => c.id === result.id)),
+          );
+        return result;
+      });
+    }
     const write = !["admin", "mine", "public"].includes(op);
     return transaction(write, () => {
       const settings = JSON.parse(read.get(day)?.settings || "{}");

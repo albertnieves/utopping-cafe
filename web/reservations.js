@@ -98,7 +98,8 @@ async function signIn(e) {
   e.preventDefault();
   const result = await api("login", { pin: $("#passcode").value });
   session = result.session;
-  await admin();
+  if (location.hash === "#crm") await openCRM();
+  else await admin();
 }
 function panelCard(o) {
   const next =
@@ -184,7 +185,9 @@ async function admin(refresh = false) {
      ([id, label]) =>
        `<button aria-pressed="${panelTab === id}" onclick="panelTab='${id}';admin()">${t(label)}</button>`,
    )
-   .join("")}</div>`;
+   .join(
+     "",
+   )}<button onclick="openCRM()">CRM · ${t("Clientes|Clients")}</button></div>`;
   let body = "";
   if (panelTab === "limits") {
     const fields = (limits, usage, names, prefix) =>
@@ -256,6 +259,7 @@ async function action(op, id) {
 }
 box.addEventListener("close", () => {
   panelVersion++;
+  clearCRM();
   box.removeAttribute("data-watch");
   if (session) {
     api("logout").catch(() => {});

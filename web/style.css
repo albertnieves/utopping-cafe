@@ -1410,3 +1410,82 @@ dialog label.closeDay {
     max-width: 65%;
   }
 }
+#crm {
+  padding: 0;
+  display: block;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+#crm .row .cta {
+  width: auto;
+}
+#crm input[type="checkbox"] {
+  display: inline;
+  width: auto;
+  accent-color: #ea5700;
+}
+#people {
+  margin: 12px 0 20px;
+}
+#people button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 12px;
+  background: white;
+  padding: 15px;
+  margin-bottom: 6px;
+  border-radius: 16px;
+}
+#people button:hover {
+  background: #ffead2;
+}
+#people i {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #ffdfb6;
+  font: 22px Display;
+}
+#people span {
+  min-width: 0;
+}
+#people small {
+  display: block;
+  font-size: 13px;
+}
+#people em {
+  font-size: 14px;
+  margin-left: auto;
+  flex: none;
+  font-style: normal;
+}
+#people .urgent {
+  color: #ae3c00;
+  font-weight: bold;
+}
+#crm article {
+  margin: 10px 0;
+}
+.board .tabs {
+  flex-wrap: wrap;
+}
+@media (max-width: 520px) {
+  #people button {
+    padding: 10px;
+    gap: 6px;
+  }
+  #people i {
+    display: none;
+  }
+  #people em {
+    font-size: 12px;
+  }
+  #crm .stats > div {
+    font-size: 12px;
+  }
+}

@@ -17,7 +17,15 @@ function days(history = false) {
   return dates;
 }
 const hours = ["10:00", "11:30", "16:30", "18:00", "19:00"];
+const crmOps = [
+  "crm",
+  "saveClient",
+  "linkTicket",
+  "unlinkTicket",
+  "deleteClient",
+];
 const staffOps = [
+  ...crmOps,
   "admin",
   "limit",
   "cancel",
@@ -40,6 +48,11 @@ function apply(db, a, staff = false) {
   if (!allOps.includes(a.op)) throw Error("invalid");
   if (staffOps.includes(a.op) && !staff) throw Error("auth");
 
+  if (crmOps.includes(a.op)) {
+    const manage =
+      typeof module !== "undefined" ? require("./crm.js") : manageClients;
+    return manage((db.clients ??= []), db.orders, a);
+  }
   const { day, op, id, key } = a,
     valid = days();
   if (
@@ -241,4 +254,4 @@ function apply(db, a, staff = false) {
   return {};
 }
 if (typeof module !== "undefined")
-  module.exports = { apply, staffOps, days, hours };
+  module.exports = { apply, staffOps, crmOps, days, hours };

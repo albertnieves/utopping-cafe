@@ -37,3 +37,9 @@ for (const file of fs.readdirSync(licenses).sort()) {
 }
 fs.mkdirSync(path.join(root, "dist"), { recursive: true });
 fs.writeFileSync(path.join(root, "dist/Utopping.html"), page);
+const seed = require("./sample.cjs");
+const demo = page.replace(
+  "window.single=true",
+  () => "window.single=true;window.crmDemo=" + seed.toString(),
+);
+fs.writeFileSync(path.join(root, "dist/Utopping-CRM.html"), demo);

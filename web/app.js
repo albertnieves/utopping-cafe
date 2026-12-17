@@ -9,6 +9,7 @@ const $ = (s) => document.querySelector(s),
     "fruit2.webp",
     "fruit3.webp",
   ];
+const storeKey = window.crmDemo ? "utoppingCRMPreview1" : "utoppingCafeDB1";
 let ca = false,
   day = days()[0],
   session = "",
@@ -20,7 +21,7 @@ let ca = false,
   nickname = "",
   time = hours[0];
 try {
-  mem = JSON.parse(localStorage.utoppingCafeDB1) || mem;
+  mem = JSON.parse(localStorage[storeKey]) || mem;
   keys = JSON.parse(localStorage["utoppingCafeKeys1" + offline]) || [];
 } catch {}
 const t = (s) => s.split("|")[+ca] ?? s,
@@ -107,7 +108,7 @@ async function api(op, args = {}) {
   if (offline) {
     const data = apply(mem, a, true);
     try {
-      localStorage.utoppingCafeDB1 = JSON.stringify(mem);
+      localStorage[storeKey] = JSON.stringify(mem);
     } catch {}
     return data;
   }

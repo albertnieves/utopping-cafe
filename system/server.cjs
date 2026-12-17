@@ -36,7 +36,7 @@ function login(ip, code) {
 const files = fs
   .readdirSync(web)
   .filter((n) =>
-    /^(index\.html|reservations\.js|toppings\.js|app\.js|logic\.js|style\.css|embla-carousel\.umd\.js|[a-z0-9]+\.(webp|ttf))$/.test(
+    /^(index\.html|crm\.js|clients\.js|reservations\.js|toppings\.js|app\.js|logic\.js|style\.css|embla-carousel\.umd\.js|[a-z0-9]+\.(webp|ttf))$/.test(
       n,
     ),
   );

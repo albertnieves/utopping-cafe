@@ -27,3 +27,16 @@ El servidor usa SQLite, una fila por pedido y una por agenda diaria. Una transac
 Antes de actualizar una instalación, detén el proceso y guarda una copia privada de la carpeta data completa. Para restaurar, con el proceso detenido, conserva la carpeta actual aparte y coloca la copia en su ubicación original. No mezcles datos de prueba con datos de clientes.
 
 Este piloto funciona en una red privada. La versión HTML portátil solo guarda datos en ese navegador y carece de enlaces compartidos y autenticación de equipo. Antes de abrir el servicio a clientes hacen falta tarifas, horarios, límites y políticas acordadas con el local, HTTPS, usuarios individuales, límites contra abuso de reservas, protección de datos, copias periódicas y un canal de atención. No publiques el servidor de desarrollo.
+
+## CRM del equipo
+
+Con el servidor en marcha entra en http://127.0.0.1:3286/#crm e introduce el PIN de la terminal. Desde el panel de reservas pulsa **CRM · Clientes**. El botón **Reservas y cupos** permite volver a la agenda.
+
+1. Abre **Nueva ficha**, añade un alias, preferencias y una fecha de seguimiento. Guarda antes de vincular pedidos.
+2. Comprueba el código del ticket con el cliente y selecciónalo en la ficha. Cada ticket solo se puede asociar a una ficha. Dos clientes pueden compartir alias.
+3. Filtra los seguimientos de hoy o atrasados. Para cerrar uno, borra la fecha y guarda. Los recordatorios son internos.
+4. Si te equivocas, desvincula el ticket. Eliminar una ficha conserva los pedidos. Cierra el panel para finalizar la sesión.
+
+![Directorio de demostración](crm.png)
+
+Para probar con datos ficticios ejecuta `npm run build` y abre `dist/Utopping-CRM.html`. Esta copia de demostración abre el CRM directamente, sin PIN. Guarda las fichas en el navegador cuando permite almacenamiento local. No se sincroniza con SQLite. No introduzcas datos reales en ninguna de las dos versiones.
