@@ -5,18 +5,20 @@ if (!offline)
   setInterval(async () => {
     if (
       document.hidden ||
-      !box.open ||
       checking ||
-      !box.dataset.watch ||
+      $("#checkAction") ||
+      !(managing()
+        ? session && activeView === "queue"
+        : box.open && box.dataset.watch === "tickets") ||
       document.activeElement?.tagName === "SELECT"
     )
       return;
     checking = true;
     try {
-      if (box.dataset.watch === "queue") await admin(true);
-      else if (box.dataset.watch === "tickets") await mine(true);
+      if (managing()) await admin(true);
+      else await mine(true);
     } catch (e) {
-      if (box.open) fail(e);
+      if (managing() || box.open) fail(e);
     } finally {
       checking = false;
     }
@@ -95,19 +97,6 @@ function actions(o) {
   return `<div class="links">${edit ? `<button onclick="moveBooking(${k},'${o.id}')">${t("Cambiar fecha u hora|Canvia la data o l’hora")}</button><button onclick="withdraw(${k},'${o.id}')">${t("Cancelar|Cancel·la")}</button>` : ""}
  ${!offline ? `<button onclick="privateLink(${k})">${t("Copiar enlace privado|Copia l’enllaç privat")}</button>` : ""}</div>`;
 }
-async function signIn(e) {
-  e.preventDefault();
-  const result = await api("login", {
-    pin: $("#passcode").value,
-    username: $("#username").value.trim(),
-  });
-  session = true;
-  staffRole = result.role;
-  panelTab = "queue";
-  panelFilter = "open";
-  if (staffRole !== "bar" && location.hash === "#crm") await openCRM();
-  else await admin();
-}
 function panelCard(o) {
   const next =
     o.stage === "ready" ? "done" : o.stage === "accepted" ? "ready" : "accept";
@@ -116,7 +105,7 @@ function panelCard(o) {
     ready: "Marcar lista|Marca com a preparada",
     done: "Entregar|Lliura",
   };
-  return `<div class="orderCard"><div class="row"><strong>${o.time}</strong><span class="badge" data-state="${o.state || o.stage || "pending"}">${state(o)}</span></div>
+  return `<div class="orderCard" id="order-${o.id}" tabindex="-1"><div class="row"><strong>${o.time}</strong><span class="badge" data-state="${o.state || o.stage || "pending"}">${state(o)}</span></div>
  <p><b>${esc(o.name)}</b> · #${o.id}</p><p>${summary(o)}</p>
  ${
    o.state === 0
@@ -128,34 +117,17 @@ function panelCard(o) {
 }
 async function admin(refresh = false) {
   if (!days(true).includes(day)) day = days()[0];
-  if (!offline && !session) {
-    show(
-      "Acceso del equipo|Accés de l’equip",
-      `<form onsubmit="signIn(event)"><label>${t("Usuario · vacío para titular|Usuari · buit per al titular")}<input id="username" autocomplete="username"></label><label>PIN / ${t("Contraseña|Contrasenya")}<input type="password" id="passcode" autocomplete="current-password" required></label><button class="cta">${t("Entrar|Entra")}</button></form>`,
-    );
-    return;
-  }
   const version = ++panelVersion;
-  let data;
-  try {
-    data = await api("admin");
-  } catch (e) {
-    if (e.message === "auth") {
-      session = "";
-      await admin();
-    }
-    fail(e);
-    return;
-  }
-  if (version !== panelVersion) return;
+  const data = await api("admin");
+  if (version !== panelVersion || !managing()) return;
   if (
     refresh &&
-    (!box.open ||
-      box.dataset.watch !== "queue" ||
+    ($("#checkAction") ||
+      activeView !== "queue" ||
       lastPanel === JSON.stringify(data))
   )
     return;
-  const offset = refresh ? box.scrollTop : 0;
+  const offset = refresh ? scrollY : 0;
   lastPanel = JSON.stringify(data);
   const { orders, quota, used, slots, slotUsed, closed, revision, pending } =
     data;
@@ -175,7 +147,7 @@ async function admin(refresh = false) {
         `<option value="${d}" ${d === day ? "selected" : ""}>${date(d)}${counts[d] ? " · " + counts[d] : ""}</option>`,
     )
     .join("")}</select></label>
- <button class="outline" onclick="admin()">↻ ${t("Actualizar|Actualitza")}</button></div>
+</div>
  <div class="stats">${[
    [open.length, "Abiertas|Obertes"],
    [used.reduce((a, b) => a + b, 0), "Frutas|Fruites"],
@@ -184,19 +156,7 @@ async function admin(refresh = false) {
    .map(([n, s]) => `<div><b>${n}</b>${t(s)}</div>`)
    .join("")}</div>
  ${closed ? `<p>${t("Día cerrado para nuevas reservas|Dia tancat per a noves reserves")}</p>` : ""}
- <div class="tabs">${[
-   ["queue", "Reservas|Reserves"],
-   ...(staffRole === "bar"
-     ? []
-     : [["limits", "Cupos y horarios|Límits i horaris"]]),
- ]
-   .map(
-     ([id, label]) =>
-       `<button aria-pressed="${panelTab === id}" onclick="panelTab='${id}';admin()">${t(label)}</button>`,
-   )
-   .join(
-     "",
-   )}${staffRole === "bar" ? "" : `<button onclick="openCRM()">CRM · ${t("Clientes|Clients")}</button>`}</div>`;
+`;
   let body = "";
   if (panelTab === "limits") {
     const fields = (limits, usage, names, prefix) =>
@@ -220,11 +180,14 @@ async function admin(refresh = false) {
     const list =
       panelFilter === "open"
         ? open
-        : panelFilter === "review"
-          ? orders.filter((o) => o.review)
-          : orders;
+        : panelFilter === "pending"
+          ? open.filter((o) => !o.stage || o.stage === "pending")
+          : panelFilter === "review"
+            ? orders.filter((o) => o.review)
+            : orders;
     body = `<div class="links">${[
       ["open", "Abiertas|Obertes"],
+      ["pending", "Por confirmar|Per confirmar"],
       ["all", "Todas|Totes"],
       ["review", "Reseñas|Ressenyes"],
     ]
@@ -235,15 +198,8 @@ async function admin(refresh = false) {
       .join("")}</div>
  <div class="orders">${list.map(panelCard).join("") || `<p>${t("No hay reservas en esta vista.|No hi ha reserves en aquesta vista.")}</p>`}</div>`;
   }
-  show(
-    "Panel de cafetería|Tauler de cafeteria",
-    controls +
-      body +
-      `<p>${offline ? t("Modo local · Solo este navegador|Mode local · Només aquest navegador") : t("Servidor compartido · Cierra el panel para salir|Servidor compartit · Tanca el tauler per sortir")}</p>`,
-  );
-  box.classList.add("board");
-  if (panelTab === "queue") box.dataset.watch = "queue";
-  box.scrollTop = offset;
+  drawPanel(panelTab, controls + body, refresh);
+  if (refresh) window.scrollTo({ top: offset, behavior: "instant" });
 }
 async function limit() {
   const values = (arr, prefix) => arr.map((_, i) => +$("#" + prefix + i).value);
@@ -254,28 +210,26 @@ async function limit() {
     revision: panelRevision,
   });
   await admin();
-  $("#error").textContent = t("Cupos guardados.|Límits desats.");
+  $("#staffMessage").textContent = t("Cupos guardados.|Límits desats.");
 }
 async function action(op, id) {
   if (
     ["done", "cancel"].includes(op) &&
-    !confirm(t("¿Confirmar el cambio?|Confirmes el canvi?"))
+    !(await confirmPanel(
+      op === "done"
+        ? t(
+            "¿Marcar el pedido como entregado?|Vols marcar la comanda com a lliurada?",
+          )
+        : t(
+            "¿Cancelar la reserva y liberar el cupo?|Vols cancel·lar la reserva i alliberar la plaça?",
+          ),
+    ))
   )
     return;
   await api(op, { id });
   await admin();
-  opinions();
 }
-box.addEventListener("close", () => {
-  panelVersion++;
-  clearCRM();
-  box.removeAttribute("data-watch");
-  if (session) {
-    api("logout").catch(() => {});
-    session = "";
-  }
-  box.classList.remove("board");
-});
+box.addEventListener("close", () => box.removeAttribute("data-watch"));
 if (!offline && /^#ticket=\w{32}$/.test(location.hash)) {
   const token = location.hash.slice(8);
   history.replaceState(null, "", location.pathname);

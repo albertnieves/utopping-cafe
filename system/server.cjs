@@ -64,7 +64,7 @@ function login(ip, code, username = "") {
 const files = fs
   .readdirSync(web)
   .filter((n) =>
-    /^(favicon\.svg|splash\.mp4|compartir\.jpg|legal\.js|notice\.js|business\.js|dashboard\.js|crm\.js|clients\.js|reservations\.js|toppings\.js|app\.js|logic\.js|style\.css|embla-carousel\.umd\.js|[a-z0-9]+\.(webp|woff2))$/.test(
+    /^(panel\.js|panel\.css|favicon\.svg|splash\.mp4|compartir\.jpg|legal\.js|notice\.js|business\.js|dashboard\.js|crm\.js|clients\.js|reservations\.js|toppings\.js|app\.js|logic\.js|style\.css|embla-carousel\.umd\.js|[a-z0-9]+\.(webp|woff2))$/.test(
       n,
     ),
   );
@@ -124,6 +124,7 @@ async function handler(req, res) {
         staff &&
         user.role === "bar" &&
         ![
+          "session",
           "login",
           "logout",
           "admin",
@@ -142,7 +143,9 @@ async function handler(req, res) {
         throw Error("forbidden");
       if (staffOps.includes(a.op) && !staff) throw Error("auth");
       let result;
-      if (a.op === "metric") result = db.metric(a.event);
+      if (a.op === "session") {
+        result = staff ? { role: user.role, username: user.username } : {};
+      } else if (a.op === "metric") result = db.metric(a.event);
       else if (a.op === "login") {
         const logged = login(req.socket.remoteAddress, a.pin, a.username);
         sessions.delete(session);

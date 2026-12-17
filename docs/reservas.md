@@ -4,11 +4,11 @@
 
 Con Node.js 24 o superior, abre una terminal en la carpeta del proyecto y ejecuta `npm start`. Entra en http://127.0.0.1:3286 y abre otra ventana privada para hacer de cliente. Para probar con el móvil en una red privada, en Mac ejecuta `bash Abrir.command` en lugar de `npm start`. Deja la terminal abierta y usa la dirección que imprime para el móvil.
 
-1. Abre **Panel de cafetería** en el pie. Introduce el PIN de la terminal. La sesión caduca a las ocho horas y se cierra al salir del panel.
+1. Abre **Panel de cafetería** en el pie o entra en [el panel](http://127.0.0.1:3286/panel). Deja el usuario vacío e introduce el PIN de la terminal. La sesión sobrevive a una recarga y caduca a las ocho horas. Para cerrarla pulsa **Salir del panel** o **Ver web**.
 2. En **Cupos y horarios**, selecciona el primer día disponible, deja una unidad de mango y una plaza a las 10:00. Guarda.
 3. En el móvil reserva un mango a esa hora con un alias de prueba. En el ticket puedes cambiar la fecha, cancelar o copiar el enlace privado. Cualquiera con ese enlace puede gestionar la reserva. Funciona en dispositivos con acceso al mismo servidor y dirección.
 4. Abre **Reservas** en el panel para esa fecha. El selector muestra los pedidos abiertos por día. La cola y los tickets visibles se actualizan cada diez segundos. También puedes pulsar Actualizar.
-5. Pulsa **Confirmar**, **Marcar lista** y **Entregar**. En el móvil abre **Mis reservas** en Reseñas para dejar una valoración. En el panel elige **Reseñas** para publicarla u ocultarla.
+5. Pulsa **Confirmar**, **Marcar lista** y **Entregar**. Confirma la entrega en la propia tarjeta. En el móvil abre **Mis reservas** en Reseñas para dejar una valoración. En el panel elige **Reseñas** para publicarla u ocultarla.
 
 ![Panel de reservas](panel.png)
 ![Configuración diaria](cupos.png)
@@ -30,12 +30,12 @@ Este piloto funciona en una red privada. La versión HTML portátil solo guarda 
 
 ## CRM del equipo
 
-Con el servidor en marcha entra en http://127.0.0.1:3286/#crm e introduce el PIN de la terminal. Desde el panel de reservas pulsa **CRM · Clientes**. El botón **Reservas y cupos** permite volver a la agenda.
+Con `npm start` en marcha, abre [Clientes](http://127.0.0.1:3286/panel#clients) e inicia sesión como titular o responsable. Desde el menú lateral puedes pasar de **Clientes** a **Reservas** o **Cupos y horarios**. En móvil abre el menú de la esquina superior izquierda.
 
 1. Abre **Nueva ficha**, añade un alias, preferencias y una fecha de seguimiento. Guarda antes de vincular pedidos.
 2. Comprueba el código del ticket con el cliente y selecciónalo en la ficha. Cada ticket solo se puede asociar a una ficha. Dos clientes pueden compartir alias.
 3. Filtra los seguimientos de hoy o atrasados. Para cerrar uno, borra la fecha y guarda. Los recordatorios son internos.
-4. Si te equivocas, desvincula el ticket. Eliminar una ficha conserva los pedidos. Cierra el panel para finalizar la sesión.
+4. Si te equivocas, desvincula el ticket. Eliminar una ficha conserva los pedidos. Pulsa **Salir del panel** para finalizar la sesión.
 
 ![Directorio de demostración](crm.png)
 

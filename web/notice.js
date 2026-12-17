@@ -2,13 +2,7 @@ const choiceKey = "utopping.stats.v1";
 let allowed = false,
   viewSent = false;
 function measure(event) {
-  if (
-    offline ||
-    !allowed ||
-    location.hash === "#crm" ||
-    location.hash === "#panel"
-  )
-    return;
+  if (offline || !allowed || managing()) return;
   if (event === "visit" && viewSent) return;
   if (event === "visit") viewSent = true;
   fetch("/api", {

@@ -11,6 +11,10 @@ let page = read("index.html").replace(
     "</style><script>window.single=true</script>",
 );
 page = page.replace(
+  '<link rel=stylesheet href="panel.css">',
+  () => "<style>" + read("panel.css") + "</style>",
+);
+page = page.replace(
   /<script src="([\w.-]+)"><\/script>/g,
   (_, file) =>
     "<script>" +
@@ -46,8 +50,10 @@ for (const file of fs.readdirSync(licenses).sort()) {
 fs.mkdirSync(path.join(root, "dist"), { recursive: true });
 fs.writeFileSync(path.join(root, "dist/Utopping.html"), page);
 const seed = require("./sample.cjs");
-const demo = page.replace(
-  "window.single=true",
-  () => "window.single=true;window.crmDemo=" + seed.toString(),
-);
+const demo = page
+  .replace("<body>", '<body class="managing">')
+  .replace(
+    "window.single=true",
+    () => "window.single=true;window.crmDemo=" + seed.toString(),
+  );
 fs.writeFileSync(path.join(root, "dist/Utopping-CRM.html"), demo);

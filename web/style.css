@@ -1347,8 +1347,7 @@ h1 svg {
   height: 100%;
   margin: 0;
 }
-.times span,
-.tabs button {
+.times span {
   display: block;
   text-align: center;
   padding: 11px 4px;
@@ -1363,8 +1362,7 @@ h1 svg {
   display: block;
   font-size: 12px;
 }
-.times input:checked + span,
-.tabs button[aria-pressed="true"] {
+.times input:checked + span {
   background: var(--choc);
   color: var(--cream);
 }
@@ -1373,7 +1371,6 @@ h1 svg {
   text-decoration: line-through;
 }
 .links,
-.tabs,
 .stats,
 .boardTop,
 .closeDay {
@@ -1395,9 +1392,6 @@ h1 svg {
   font-weight: 850;
   color: #a33c03;
 }
-dialog.board {
-  width: min(820px, 96vw);
-}
 .boardTop {
   margin-top: 16px;
 }
@@ -1405,8 +1399,7 @@ dialog.board {
   white-space: nowrap;
   margin-top: 12px;
 }
-.stats > div,
-.tabs button {
+.stats > div {
   flex: 1;
   font-weight: 700;
 }
@@ -1420,9 +1413,6 @@ dialog.board {
 .stats b {
   display: block;
   font: 600 36px Display;
-}
-.tabs {
-  margin: 18px 0;
 }
 .orders {
   display: grid;
@@ -1475,16 +1465,9 @@ dialog label.closeDay {
   margin: 0;
   accent-color: var(--orange);
 }
-.board .quotas {
-  gap: 12px;
-}
-.board .quotas input {
-  margin-bottom: 0;
-}
 @media (max-width: 500px) {
   .boardTop,
-  .stats,
-  .tabs {
+  .stats {
     gap: 6px;
   }
   .stats > div {
@@ -1493,9 +1476,6 @@ dialog label.closeDay {
   .boardTop button {
     padding: 10px 7px;
     font-size: 12px;
-  }
-  .board .quotas {
-    grid-template-columns: 1fr 1fr;
   }
   .badge {
     max-width: 65%;
@@ -1562,9 +1542,6 @@ dialog label.closeDay {
 #crm article {
   margin: 10px 0;
 }
-.board .tabs {
-  flex-wrap: wrap;
-}
 @media (max-width: 520px) {
   #people button {
     padding: 10px;
@@ -1579,23 +1556,6 @@ dialog label.closeDay {
   #crm .stats > div {
     font-size: 12px;
   }
-}
-.bizNav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 18px 0;
-}
-.bizNav button {
-  padding: 9px 13px;
-  background: #ffe8ce;
-  border-radius: 22px;
-  font-size: 14px;
-  font-weight: 700;
-}
-.bizNav button[aria-pressed="true"] {
-  color: white;
-  background: var(--choc);
 }
 .bizMoney {
   display: grid;
@@ -1644,9 +1604,6 @@ dialog label.closeDay {
   line-height: 1.45;
 }
 @media (max-width: 500px) {
-  .bizNav button {
-    padding: 8px 10px;
-  }
   .bizMoney > div {
     padding: 12px;
   }

@@ -2,7 +2,9 @@
 
 [Preparación para publicar, privacidad, seguridad y rendimiento](docs/publicacion.md)
 
-**CRM de negocio** · [Guía de finanzas, inventario, fidelización, campañas y equipo](docs/negocio.md) · Ejecuta `npm run demo` con Node.js 24 para probar los perfiles.
+**[Panel de Mohammed](docs/negocio.md)** · [Vista de escritorio](docs/resumen.png) · [Vista móvil](docs/panel-movil.png) · [Directorio de clientes](docs/crm.png)
+
+Con Node.js 24 o superior, ejecuta `npm run demo` y abre [el panel local](http://127.0.0.1:3298/panel). Para entrar como titular, deja el usuario vacío y escribe el PIN que aparece en la terminal. Para una presentación sin conexión, ejecuta `npm run build` y abre `dist/Utopping-CRM.html`. Esta copia contiene datos ficticios y se abre sin PIN.
 
 **Del vídeo de un croissant a un pedido listo para recoger.** Una propuesta para que quien descubre UTOPPING en redes pueda elegir sus toppings o reservar una fruta helada desde el móvil, y para que el equipo sepa qué preparar y a qué hora.
 
@@ -42,6 +44,10 @@ El ticket permite consultar el estado y cambiar o cancelar la reserva dentro de 
 
 ## Detrás del mostrador
 
+Mohammed puede revisar las ventas de los últimos 7, 14 o 30 días y ver qué queda por preparar. Desde **Resumen**, pulsa una reserva para abrirla en la agenda o entra en **Seguimientos** para ver solo las fichas que requieren atención. En el móvil, el botón de menú de la esquina superior izquierda abre las mismas secciones.
+
+![Resumen del negocio con ventas, próximas reservas y tareas pendientes](docs/resumen.png)
+
 El equipo ve los pedidos del día, confirma cada reserva y la marca como lista y entregada. Al reservar el último mango, se agota en la web. Si se cancela la reserva, se recuperan el mango y la plaza del turno.
 
 ![Panel del equipo con agenda y estados de los pedidos](docs/panel.png)
@@ -59,7 +65,7 @@ Las capturas muestran la aplicación de prueba. Las imágenes de producto son re
 
 ## Arranque local
 
-Con Node.js 24 o superior, ejecuta `npm start` desde esta carpeta. Abre [la web local](http://127.0.0.1:3286), pulsa **Panel de cafetería** en el pie e introduce el PIN que aparece en la terminal. Para probar en Mac y móvil en una misma red privada usa `bash Abrir.command`.
+Con Node.js 24 o superior, ejecuta `npm start` desde esta carpeta. Abre [la web local](http://127.0.0.1:3286), pulsa **Panel de cafetería** en el pie o abre [el panel](http://127.0.0.1:3286/panel) y entra con el PIN de la terminal y el usuario vacío. Esta base de datos es independiente de la de `npm run demo`. Para probar en Mac y móvil en una misma red privada usa `bash Abrir.command`.
 
 El [guion de demostración](docs/demo.md) explica cómo presentar una reserva y su recogida. Con `npm run build` se genera `dist/Utopping.html` para trabajar sin servidor en una sola pestaña. Este modo guarda los pedidos en el navegador y no comparte datos con el servidor.
 
@@ -78,7 +84,9 @@ El [guion de demostración](docs/demo.md) explica cómo presentar una reserva y 
 | `web/logic.js` | Reglas de pedidos, fechas y reservas compartidas con el servidor |
 | `system/server.cjs` | API HTTP, controles de personal y almacenamiento SQLite |
 | `system/storage.cjs` | Persistencia, migración y transacciones SQLite |
-| `web/reservations.js` | Turnos, gestión de tickets y panel del equipo |
+| `web/panel.js` y `web/panel.css` | Navegación, acceso y resumen de gestión |
+| `web/clients.js` y `web/dashboard.js` | Fichas, finanzas, inventario, fidelización y perfiles |
+| `web/reservations.js` | Turnos y gestión de tickets |
 | `tests/` | Pruebas de integración |
 | `data/utopping.sqlite` | Datos locales que Git excluye |
 | `scripts/` | Generación de la demo portátil y la barra de progreso |

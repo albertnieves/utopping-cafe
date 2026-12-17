@@ -12,11 +12,15 @@ Abre Descubrir el café, despliega El secado y El tueste. Pulsa Toppings y ense�
 
 «Cuando alguien ve el mango en TikTok, ¿cómo sabe si quedará uno cuando llegue? Vamos a probarlo desde el móvil.»
 
-1. En el pie de página, abre Panel de cafetería. En Cupos y horarios deja una unidad de mango para el primer día disponible y guarda. Cierra el panel.
+1. En el pie de página, abre Panel de cafetería. En Cupos y horarios deja una unidad de mango para el primer día disponible y guarda. Si usas una única pestaña, pulsa **Ver web**.
 2. En el móvil, cambia a catalán, reserva ese mango, elige hora y usa el alias Sol. Enseña el ticket. Vuelve a abrir la reserva para mostrar que aparece agotado.
-3. En el ordenador vuelve al panel, elige el mismo día y pulsa Actualizar. Enseña el recuento y pulsa Confirmar, Marcar lista y Entregar por orden. Si eliges Cancelar en su lugar, se libera la unidad.
+3. En el ordenador abre **Reservas** en el panel, elige el mismo día y pulsa Actualizar. Enseña el recuento y pulsa Confirmar, Marcar lista y Entregar por orden. Confirma la entrega en la tarjeta. Si eliges Cancelar en su lugar, se libera la unidad.
 4. En el móvil, en Reseñas, abre Mis reservas y deja una opinión de prueba. En el panel pulsa Reseñas, Actualizar y Publicar. Recarga la portada del móvil para verla.
 5. Enseña el vídeo del cruasán de pistacho y pregunta qué crujiente elegirían. Prepara la combinación en pantalla. El enlace abre Just Eat, donde se elige de nuevo. Evita completar un pedido real.
+
+## El cierre de la presentación
+
+Abre el [panel de Mohammed](negocio.md) con datos ficticios. Elige **Por confirmar**, abre una reserva y enseña cómo pasa a preparación. Vuelve a **Resumen**, pulsa **Seguimientos** y abre la ficha de Laia para revisar sus visitas y su saldo de puntos. En la copia portátil `dist/Utopping-CRM.html` puedes hacer este recorrido directamente, sin PIN.
 
 ## Dos formas de enseñar la web
 

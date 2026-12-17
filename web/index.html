@@ -8,6 +8,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel=stylesheet href="style.css">
+<link rel=stylesheet href="panel.css">
 <body>
 <header><a href="#inicio" class="logo" aria-label="Utopping"><svg viewBox="0 0 220 70"><text x="4" y="49" fill="#e65708" font-family="Display" font-weight="650" font-size="52" letter-spacing="-1" textLength="209" lengthAdjust="spacingAndGlyphs">Utopping</text><g fill="none" stroke-width="5" stroke-linecap="round"><path stroke="#71351c" d="M37 55q6 7 12 3t11 1t12-1"/><path stroke="#f4a423" d="M61 18q4-8 14-9M166 60q9-5 18 2"/></g><path fill="#62933e" d="M85 22q0-12 15-11-3 12-15 11m38 32q12-2 15 10-13 1-15-10"/><circle cx="50" cy="12" r="3" fill="#67341d"/></svg></a>
 <nav><a href="#mix">Toppings</a><a href="#mieludo" data-t="El café|El cafè">El café</a><a href="#frutas" data-t="Frutas heladas|Fruites gelades">Frutas heladas</a><a href="#opinions" data-t="Reseñas|Ressenyes">Reseñas</a><a href="#visit" data-t="Cómo llegar|Com arribar">Cómo llegar</a></nav>
@@ -53,7 +54,8 @@
 <a href="/privacidad" onclick="legalLink(event,'privacidad')" data-t="Privacidad|Privacitat">Privacidad</a>
 <a href="/terminos" onclick="legalLink(event,'terminos')" data-t="Condiciones|Condicions">Condiciones</a>
 <a href="/cookies" onclick="legalLink(event,'cookies')" data-t="Cookies|Galetes">Cookies</a>
-<button id="prefs" onclick="cookieSettings()" data-t="Configurar cookies|Configura les galetes">Configurar cookies</button><span data-t="Demo privada · Sin reservas reales|Demo privada · Sense reserves reals">Demo privada · Sin reservas reales</span><button onclick="admin()" data-t="Panel de cafetería ↗|Tauler de cafeteria ↗">Panel de cafetería ↗</button>developed by albert nieves</footer>
+<button id="prefs" onclick="cookieSettings()" data-t="Configurar cookies|Configura les galetes">Configurar cookies</button><span data-t="Demo privada · Sin reservas reales|Demo privada · Sense reserves reals">Demo privada · Sin reservas reales</span><a href="/panel" id="staffLink" data-t="Panel de cafetería ↗|Tauler de cafeteria ↗">Panel de cafetería ↗</a>developed by albert nieves</footer>
+<div id="staff" hidden></div>
 <dialog aria-labelledby="title"><div class="row"><strong id="title"></strong><button class="close" onclick="box.close()" aria-label="Cerrar / Tancar">×</button></div><div id="content"></div><p id="error" role="alert"></p></dialog>
-<script src="embla-carousel.umd.js"></script><script src="business.js"></script><script src="crm.js"></script><script src="logic.js"></script><script src="toppings.js"></script><script src="app.js"></script><script src="legal.js"></script><script src="notice.js"></script><script src="reservations.js"></script><script src="dashboard.js"></script><script src="clients.js"></script></body></html>
+<script src="embla-carousel.umd.js"></script><script src="business.js"></script><script src="crm.js"></script><script src="logic.js"></script><script src="toppings.js"></script><script src="app.js"></script><script src="legal.js"></script><script src="notice.js"></script><script src="reservations.js"></script><script src="dashboard.js"></script><script src="clients.js"></script><script src="panel.js"></script></body></html>
 

@@ -44,6 +44,17 @@ test("SEO, enlaces locales, políticas, 404, métricas privadas y límites", asy
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
   t.after(() => server.close());
   const base = "http://127.0.0.1:" + server.address().port;
+  const panel = await fetch(base + "/panel");
+  assert.equal(panel.status, 200);
+  assert.match(panel.headers.get("x-robots-tag"), /noindex/);
+  assert.equal(panel.headers.get("cache-control"), "no-store");
+  const shell = await panel.text();
+  assert.match(shell, /id="staff"/);
+  assert.ok(!shell.includes(process.env.STAFF_PIN));
+  assert.doesNotMatch(
+    await (await fetch(base + "/sitemap.xml")).text(),
+    /\/panel/,
+  );
   const page = await fetch(base + "/?utm_source=prueba");
   assert.match(page.headers.get("x-robots-tag"), /noindex/);
   const html = await page.text();

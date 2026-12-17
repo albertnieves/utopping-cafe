@@ -1,6 +1,6 @@
 # UTOPPING · Preparación de la web
 
-**Estado actual** — demo sin publicar. Usa Node.js 24 y `npm start` para probar la portada. El panel del equipo se abre desde el pie. El HTML portátil de `npm run build` sirve para enseñar la experiencia sin servidor. Los controles de red, las cuentas, el SEO dinámico y las métricas requieren el servidor.
+**Estado actual** — demo sin publicar. Usa Node.js 24 y `npm start` para probar la portada. El panel del equipo se abre desde el pie o en `/panel`. La página de acceso se sirve con `noindex` y `no-store`, y se excluye del sitemap. La API valida la sesión y el perfil en el servidor antes de entregar datos del CRM. El HTML portátil de `npm run build` sirve para enseñar la experiencia sin servidor. Los controles de red, las cuentas, el SEO dinámico y las métricas requieren el servidor.
 
 ## Antes de exponerla
 

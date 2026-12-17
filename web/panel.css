@@ -1,0 +1,1553 @@
+/* The staff workspace owns the viewport. The shop remains mounted for offline use. */
+body.managing > :not(#staff) {
+  display: none !important;
+}
+html:has(body.managing) {
+  scroll-behavior: auto;
+}
+body.managing {
+  background: #f8f7f4;
+  overflow: auto;
+}
+#staff {
+  --ink: #30231f;
+  --sub: #756b64;
+  --hair: #e9e5e0;
+  --accent: #bb4208;
+  --rail: 232px;
+  color: var(--ink);
+  font:
+    500 15px/1.45 DM,
+    sans-serif;
+  letter-spacing: -0.012em;
+}
+#staff :is(h1, h2, h3) {
+  font-family: DM, sans-serif;
+  letter-spacing: -0.04em;
+  line-height: 1.2;
+  font-weight: 760;
+  margin: 0;
+  color: var(--ink);
+  white-space: normal;
+}
+#staff h1 {
+  font-size: clamp(28px, 2.55vw, 43px);
+  outline: none;
+}
+#staff h2,
+#staff h3 {
+  font-size: 19px;
+  letter-spacing: -0.027em;
+}
+#staff h3 {
+  margin: 18px 0 12px;
+}
+#staff p {
+  max-width: none;
+  line-height: 1.55;
+  font-size: 15px;
+  margin: 12px 0;
+}
+#staff small {
+  font-size: 13px;
+  color: var(--sub);
+}
+#staff button {
+  transition:
+    background 0.16s,
+    color 0.16s,
+    border 0.16s;
+  filter: none;
+}
+#staff svg {
+  flex-shrink: 0;
+}
+#staff :focus-visible:not(h1) {
+  outline: 3px solid #289882;
+  outline-offset: 3px;
+}
+#staff .between,
+.staffBar,
+.staffHeading,
+.sideUser,
+.reloadStaff,
+.viewWeb,
+.storeTag,
+.jump,
+.sideBrand,
+.menuToggle,
+.topProduct,
+.staffHeading h1,
+.attention button,
+.accessForm .cta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+#staff .between,
+.staffHeading {
+  justify-content: space-between;
+}
+.staffSide {
+  background: #2b1d19;
+  color: #fff4ea;
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: var(--rail);
+  padding: 0 16px;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  z-index: 5;
+  scrollbar-width: thin;
+}
+.sideBrand {
+  display: block;
+  padding: 23px 15px 7px;
+}
+.staffLogo {
+  width: 156px;
+}
+.sideBrand .staffLogo text {
+  fill: #ff762b;
+}
+.sideBrand .staffLogo path:first-child,
+.sideBrand .staffLogo circle {
+  stroke: #ffcf90;
+}
+.sideBrand .staffLogo path[fill] {
+  fill: #a1c87d;
+}
+.sideBrand span {
+  display: block;
+  letter-spacing: 0.21em;
+  font-size: 10px;
+  font-weight: 700;
+  color: #d4b8aa;
+  text-transform: uppercase;
+  margin: 2px 6px;
+}
+#panelMenu {
+  flex: 1;
+  padding-bottom: 24px;
+}
+.sideLabel {
+  color: #c1a79a;
+  font-size: 10px;
+  letter-spacing: 0.145em;
+  font-weight: 780;
+  text-transform: uppercase;
+  margin: 26px 15px 10px;
+}
+#panelMenu button {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  width: 100%;
+  border-radius: 11px;
+  padding: 12px 14px;
+  margin-top: 3px;
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 20px;
+  text-align: left;
+  color: #ecdcd5;
+}
+#panelMenu button svg {
+  color: #d7bcae;
+}
+#panelMenu button:hover,
+.sideUser button:hover {
+  background: #ffffff14;
+}
+#panelMenu button[aria-current] {
+  background: #f97a32;
+  color: #31190e;
+  font-weight: 780;
+}
+#panelMenu button[aria-current] svg {
+  color: inherit;
+  stroke-width: 2;
+}
+.sideUser {
+  padding: 21px 8px;
+  border-top: 1px solid #ffffff24;
+}
+.sideUser div {
+  flex: 1;
+  min-width: 0;
+}
+.sideUser i {
+  background: #ffdfc5;
+  color: #6b310d;
+  border-radius: 50%;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  font: 700 16px DM;
+}
+.sideUser b {
+  display: block;
+  font-size: 14px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#staff .sideUser small {
+  display: block;
+  color: #cebaaf;
+  font-size: 12px;
+  margin-top: 2px;
+}
+.sideUser button {
+  padding: 9px;
+  color: #dec6b9;
+  border-radius: 8px;
+}
+.staffMain {
+  margin-left: var(--rail);
+  --gutter: clamp(22px, 3vw, 60px);
+}
+.staffBar {
+  height: 69px;
+  padding: 0 var(--gutter);
+  background: white;
+  border-bottom: 1px solid var(--hair);
+  gap: 22px;
+}
+.storeTag {
+  gap: 9px;
+  font-weight: 750;
+  margin-right: auto;
+}
+.storeTag svg {
+  color: var(--accent);
+}
+#staff .storeTag small {
+  font-size: 11px;
+  font-weight: 700;
+  color: #995023;
+  border-radius: 6px;
+  padding: 3px 8px;
+  background: #fff0dc;
+}
+.staffLocale {
+  color: var(--sub);
+  font-size: 13px;
+  letter-spacing: 0.015em;
+  padding: 8px 0;
+}
+.staffLocale b {
+  color: var(--ink);
+}
+.viewWeb {
+  gap: 8px;
+  padding: 2px 0 2px 22px;
+  font-size: 14px;
+  font-weight: 700;
+  border-left: 1px solid var(--hair);
+}
+.viewWeb:hover,
+.staffLocale:hover {
+  color: var(--accent);
+}
+.menuToggle {
+  display: none;
+}
+.staffInner {
+  max-width: 1530px;
+  margin: auto;
+  padding: 30px var(--gutter) 44px;
+}
+.staffHeading {
+  margin-bottom: 24px;
+}
+.staffHeading h1 svg {
+  position: static;
+  width: 29px;
+  height: 29px;
+  color: #ef631a;
+  stroke-width: 3;
+  transform: translate(-5px, -8px);
+}
+.staffDate {
+  margin-top: 5px;
+  color: var(--sub);
+  font-size: 14px;
+}
+.staffDate:first-letter {
+  text-transform: uppercase;
+}
+.reloadStaff,
+.jump {
+  padding: 10px 15px;
+  font-size: 14px;
+  gap: 8px;
+  border: 1px solid #dfdad5;
+  background: white;
+  border-radius: 10px;
+  font-weight: 660;
+}
+.reloadStaff:hover,
+.jump:hover {
+  background: #fff3e8;
+  color: var(--accent);
+}
+#staffError:not(:empty),
+#staffMessage:not(:empty) {
+  scroll-margin-top: 76px;
+  border-radius: 10px;
+  padding: 12px 16px;
+  margin: 10px 0 17px;
+  background: #fee5db;
+  color: #972100;
+}
+#staffMessage:not(:empty) {
+  color: #22614c;
+  background: #dff4e7;
+}
+.kpis,
+.overviewGrid {
+  display: grid;
+  gap: 18px;
+}
+.kpis {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-bottom: 18px;
+}
+.kpis button,
+.panelCard,
+#staff .bizMoney > div,
+#staff .stats > div,
+#staff .orderCard,
+#staff .bizCard,
+#staff .bizRank,
+#staff #people button {
+  border: 1px solid var(--hair);
+  background: white;
+  border-radius: 17px;
+  box-shadow: 0 2px 4px #38241204;
+}
+.kpis button {
+  position: relative;
+  text-align: left;
+  padding: 20px 21px;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 640;
+  color: #635751;
+}
+#staff .kpis button:hover,
+#staff #people button:hover {
+  border-color: #edb38c;
+  background: #fffaf6;
+}
+.kpis b {
+  display: block;
+  font-size: clamp(26px, 2.15vw, 36px);
+  line-height: 1.2;
+  letter-spacing: -0.047em;
+  margin: 10px 0 5px;
+  color: var(--ink);
+  font-weight: 770;
+  overflow-wrap: anywhere;
+}
+.kpis small {
+  display: block;
+  font-weight: 500;
+}
+.kpiIcon {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  color: #cd4a08;
+  background: #ffede1;
+}
+.kpis .kpiIcon {
+  position: absolute;
+  right: 17px;
+  top: 17px;
+}
+.kpiIcon.tone-clients {
+  background: #ece9ff;
+  color: #7258bd;
+}
+.kpiIcon.tone-queue {
+  background: #e2f2eb;
+  color: #267858;
+}
+.kpiIcon.tone-ticket {
+  background: #fff3d4;
+  color: #9e6200;
+}
+.kpiIcon.tone-stock {
+  background: #ffeade;
+}
+.overviewGrid {
+  grid-template-columns: minmax(0, 1.75fr) minmax(316px, 1fr);
+}
+.panelCard {
+  padding: 22px 24px;
+  min-width: 0;
+}
+#staff .between select {
+  width: auto;
+  margin: 0;
+  font-size: 13px;
+  background: #fbfaf8;
+  font-weight: 620;
+  padding: 8px 10px;
+  border-color: var(--hair);
+  border-radius: 9px;
+}
+.jump {
+  font-size: 13px;
+  gap: 6px;
+  color: var(--accent);
+  border: 0;
+  padding: 7px;
+  white-space: nowrap;
+  margin-right: -5px;
+}
+.plot {
+  height: 171px;
+  margin: 29px 19px 36px 44px;
+  position: relative;
+}
+.plot svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.plot .line {
+  position: absolute;
+  width: 100%;
+  border-top: 1px dashed #e6e2dd;
+}
+.plot .line span,
+.xLabel {
+  position: absolute;
+  font-size: 12px;
+  color: #776e68;
+  white-space: nowrap;
+}
+.plot .line span {
+  top: 0;
+  right: calc(100% + 13px);
+  transform: translateY(-56%);
+}
+.xLabel {
+  top: calc(100% + 14px);
+  transform: translateX(-50%);
+}
+.point {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  height: 44px;
+  cursor: crosshair;
+  display: grid;
+  place-items: center;
+}
+.point:before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 2px solid #e95c10;
+  background: white;
+}
+.point span {
+  position: absolute;
+  white-space: nowrap;
+  bottom: 40px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: #34231d;
+  color: white;
+  font-size: 12px;
+  display: none;
+}
+.point.first span {
+  left: 10%;
+}
+.point.last span {
+  right: 10%;
+}
+.point:is(:hover, :focus) {
+  z-index: 1;
+}
+.point:is(:hover, :focus):before {
+  background: #ed5e0d;
+  box-shadow: 0 0 0 6px #ffae705c;
+}
+.point:is(:hover, :focus) span {
+  display: block;
+}
+.topList {
+  display: grid;
+  gap: 13px;
+  margin-top: 21px;
+}
+.foodPic {
+  flex: none;
+  display: inline-block;
+  vertical-align: middle;
+  width: 45px;
+  height: 45px;
+  border-radius: 12px;
+  object-fit: cover;
+  background: #fff2e4 var(--photo, none) no-repeat;
+  background-size: 300% 200%;
+}
+.foodPic[data-base="0"] {
+  background-position: 100% 0;
+}
+.foodPic[data-base="1"] {
+  background-position: 50% 0;
+}
+.foodPic[data-base="2"] {
+  background-position: 0 100%;
+}
+.foodPic[data-base="3"] {
+  background-position: 50% 100%;
+}
+.topProduct {
+  font-size: 14px;
+  gap: 13px;
+}
+.topProduct div {
+  flex: 1;
+}
+.topProduct b {
+  font-weight: 670;
+}
+.productBar {
+  background: #f2efeb;
+  margin-top: 7px;
+}
+.productBar,
+.productBar i {
+  height: 5px;
+  border-radius: 6px;
+}
+.productBar i {
+  display: block;
+  background: #f27b34;
+}
+.topProduct strong {
+  font-weight: 700;
+  min-width: 42px;
+  text-align: right;
+}
+#staff .topProduct small {
+  font-weight: 500;
+  font-size: 12px;
+}
+.attention {
+  align-self: start;
+}
+.attention h2 {
+  padding: 5px 0 14px;
+}
+.attention button,
+.upcoming button {
+  width: 100%;
+  border-top: 1px solid var(--hair);
+  padding: 14px 0;
+  text-align: left;
+  font-size: 14px;
+  font-weight: 630;
+}
+.attention b {
+  margin-left: auto;
+}
+.attention button > svg,
+.upcoming button > svg {
+  color: #998c84;
+}
+.attention button:hover,
+.upcoming button:hover {
+  color: var(--accent);
+}
+.attention button:last-child,
+.upcoming button:last-child {
+  padding-bottom: 0;
+}
+.upcoming {
+  margin-top: 10px;
+}
+.upcoming button {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 105px 1fr auto auto;
+  gap: 12px;
+  padding: 11px 0;
+}
+.upcoming span:nth-child(2) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#staff .upcoming small {
+  display: block;
+  font-weight: 500;
+  margin-top: 2px;
+  font-size: 12px;
+}
+#staff .badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #8b5204;
+  background: #fff2cf;
+  font-size: 12px;
+  font-weight: 660;
+  max-width: none;
+  padding: 5px 10px;
+  border-radius: 30px;
+}
+#staff .badge:before {
+  content: "";
+  background: currentColor;
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: 50%;
+}
+#staff .badge[data-state="accepted"] {
+  background: #e6eeff;
+  color: #315b9f;
+}
+#staff .badge:is([data-state="ready"], [data-state="1"]) {
+  background: #dff3ea;
+  color: #296749;
+}
+#staff .badge[data-state="2"] {
+  color: #9e3830;
+  background: #fee5e1;
+}
+
+/* Forms, agenda and customer profiles */
+#staff label {
+  display: block;
+  font-weight: 650;
+  font-size: 14px;
+  min-width: 0;
+}
+#staff input:not([type="checkbox"]),
+#staff select,
+#staff textarea {
+  background: #fff;
+  font-weight: 500;
+  cursor: auto;
+  border: 1px solid #d5cfc7;
+  border-radius: 10px;
+  padding: 12px 14px;
+  min-height: 44px;
+  color: var(--ink);
+}
+#staff select {
+  cursor: pointer;
+}
+#staff .between select {
+  padding: 7px 10px;
+  min-height: 36px;
+  border-color: #ded9d3;
+}
+#staff input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  vertical-align: middle;
+  accent-color: var(--accent);
+  margin: 0 6px 0 0;
+}
+#staff .outline,
+#staff .cta {
+  font: 700 14px DM;
+  padding: 12px 17px;
+  border-radius: 10px;
+  width: fit-content;
+}
+#staff .cta {
+  background: var(--accent);
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+}
+#staff .cta:hover {
+  background: #963206;
+}
+#staff .outline {
+  border-color: #d6d1cc;
+  background: #fff;
+}
+#staff .outline:hover {
+  background: #fceada;
+  color: var(--ink);
+}
+#staff .stats {
+  gap: 15px;
+  margin-bottom: 20px;
+  align-items: stretch;
+}
+#staff .stats > div,
+#staff .bizMoney > div {
+  padding: 16px 21px;
+  text-align: left;
+  font-size: 14px;
+  color: #625854;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: start;
+  gap: 7px;
+  justify-content: flex-end;
+}
+#staff .stats b,
+#staff .bizMoney b {
+  font: 760 28px/1.1 DM;
+  letter-spacing: -0.04em;
+  color: var(--ink);
+  margin: 0;
+}
+#staff .bizMoney {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+#staff .bizMoney > div {
+  flex-direction: column;
+  justify-content: flex-start;
+}
+#staff .bizMoney > div:last-child {
+  background: #33231d;
+  color: white;
+}
+#staff .bizMoney > div:last-child :is(small, b) {
+  color: #fff7eb;
+}
+#staff #people {
+  margin: 20px 0;
+}
+#staff #people button {
+  padding: 18px;
+  margin: 0;
+}
+#staff #people i {
+  display: grid;
+  font: 730 18px DM;
+  color: #90330c;
+  background: #ffe4cd;
+}
+#staff #people strong {
+  display: block;
+  margin-bottom: 3px;
+}
+#staff #people em {
+  font-size: 13px;
+}
+#staff #people small {
+  overflow-wrap: anywhere;
+}
+#staff #people i,
+#staff #people em {
+  flex-shrink: 0;
+}
+#staff #follow {
+  margin-left: 2px;
+}
+#staff #crm > .row {
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+#staff #crm > .row h3 {
+  margin: 0;
+}
+#staff .links button:not(.cta) {
+  color: var(--accent);
+  font-weight: 680;
+}
+#staff .orderCard {
+  padding: 19px;
+  display: flex;
+  flex-direction: column;
+  height: auto;
+}
+#staff .orderCard .row {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+#staff .orderCard .row strong {
+  font: 750 22px DM;
+}
+#staff .orderCard p {
+  margin: 6px 0;
+}
+#staff .orderCard .links {
+  margin-top: auto;
+  padding-top: 10px;
+}
+#staff .orders {
+  gap: 16px;
+}
+#staff .boardTop {
+  margin: 0 0 8px;
+  display: block;
+}
+#staff .boardTop select,
+#crm > label select {
+  max-width: 380px;
+}
+#staffBody > .links {
+  gap: 8px;
+}
+#staffBody > .links button {
+  padding: 9px 16px;
+  text-decoration: none;
+  background: #fff;
+  color: var(--sub);
+  border: 1px solid #e6dfd8;
+  border-radius: 30px;
+}
+#staffBody > .links button[aria-pressed="true"] {
+  color: white;
+  background: #38251e;
+  border-color: #38251e;
+}
+#staffBody > form,
+#crm > form,
+.bizCard {
+  background: white;
+  border: 1px solid var(--hair);
+  border-radius: 16px;
+  padding: 22px;
+}
+#staff #crm > form {
+  margin-top: 16px;
+}
+#staff .quotas {
+  margin-bottom: 20px;
+  gap: 12px;
+}
+#staff #crm .bizCard {
+  margin: 12px 0;
+}
+#staff .bizCard summary {
+  cursor: pointer;
+  font: 550 14px DM;
+  line-height: 1.55;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+#staff .bizCard summary:after {
+  content: "+";
+  font: 500 22px DM;
+  margin-left: auto;
+}
+#staff .bizCard[open] summary:after {
+  content: "−";
+}
+#staff .bizCard summary em {
+  margin-left: 4px;
+  padding: 4px 9px;
+  border-radius: 9px;
+  font-weight: 700;
+  font-style: normal;
+  background: #ffeddb;
+  color: #a23a09;
+}
+#staff .bizCard form {
+  margin-top: 16px;
+}
+#staff #crm progress {
+  height: 8px;
+  max-width: 560px;
+  accent-color: #e85b13;
+}
+#staff .bizRank progress {
+  max-width: none !important;
+  margin-bottom: 3px;
+}
+#staff #crm > form:has([name="notes"]),
+#staff .bizCard form,
+#staff .bizCard:has([name="value"]) {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 20px;
+  align-items: center;
+}
+#staff #crm > form:has([name="value"]) {
+  grid-template-columns: 2fr 1fr auto;
+}
+#staff #crm > form:has([name="value"]) button {
+  margin-top: 16px;
+}
+#staff #crm > form:has([name="notes"]) :is(button, [role="status"]) {
+  grid-column: 1/-1;
+}
+#staff #crm > form:has([name="notes"]) label:has([name="consent"]) {
+  font-weight: 500;
+}
+#staff #crm > form:not(:has([name="notes"], [name="value"])) {
+  max-width: 760px;
+}
+#staff #crm .links {
+  margin-top: 16px;
+}
+#staff #crm article {
+  padding-left: 18px;
+}
+#staff #crm article button {
+  display: inline-flex;
+}
+#staff .accessPage {
+  min-height: 100svh;
+  display: grid;
+  grid-template-columns: minmax(430px, 44fr) 56fr;
+  align-items: stretch;
+  background: #fff;
+}
+.accessForm {
+  align-self: center;
+  max-width: 500px;
+  width: 100%;
+  margin: auto;
+  padding: 40px;
+}
+.accessForm .between {
+  margin-bottom: 54px;
+}
+#staff .accessForm p {
+  color: var(--sub);
+  margin-bottom: 26px;
+}
+#staff .accessForm input {
+  margin-bottom: 19px;
+}
+#staff .accessForm .cta {
+  width: 100%;
+  min-height: 48px;
+  margin: 5px 0 23px;
+  font-size: 16px;
+}
+.accessArt {
+  background: var(--peach) url(espresso.webp) 60% center/cover no-repeat;
+}
+.backWeb {
+  font-weight: 650;
+  color: var(--accent);
+  font-size: 14px;
+}
+@media (min-width: 981px) and (max-width: 1230px) {
+  #staff {
+    --rail: 205px;
+  }
+  .staffMain {
+    --gutter: 24px;
+  }
+  .staffSide {
+    padding: 0 11px;
+  }
+  .kpis,
+  .overviewGrid {
+    gap: 13px;
+  }
+  .kpis button {
+    padding: 16px;
+  }
+  .kpis .kpiIcon {
+    width: 28px;
+    height: 28px;
+    right: 9px;
+    top: 10px;
+  }
+  .kpiIcon svg {
+    width: 18px;
+  }
+  .panelCard {
+    padding: 19px;
+  }
+  .overviewGrid {
+    grid-template-columns: minmax(0, 1.65fr) minmax(297px, 1fr);
+  }
+  #staff .bizMoney > div {
+    padding: 16px;
+  }
+}
+@media (max-height: 800px) and (min-width: 981px) {
+  .sideBrand {
+    padding-top: 12px;
+  }
+  #panelMenu button {
+    padding-block: 9px;
+  }
+  .sideLabel {
+    margin: 17px 15px 7px;
+  }
+  .sideUser {
+    padding: 14px 8px;
+  }
+  .staffInner {
+    padding-top: 20px;
+  }
+  .staffBar {
+    height: 57px;
+  }
+  .staffHeading {
+    margin-bottom: 17px;
+  }
+  .kpis button {
+    padding-block: 16px;
+  }
+  .panelCard {
+    padding-block: 17px;
+  }
+  .plot {
+    height: 143px;
+  }
+  .topList {
+    gap: 8px;
+    margin-top: 12px;
+  }
+}
+@media (max-width: 980px) {
+  .staffMain {
+    margin-left: 0;
+  }
+  .staffSide {
+    display: none;
+    position: static;
+    width: auto;
+    padding-top: 61px;
+  }
+  #staff.menuOpen .staffSide {
+    display: block;
+  }
+  .menuToggle {
+    display: flex;
+    padding: 7px;
+    margin-left: -7px;
+  }
+  .staffBar {
+    height: 61px;
+    position: sticky;
+    top: 0;
+    gap: 15px;
+    z-index: 6;
+  }
+  #staff.menuOpen .staffBar {
+    position: fixed;
+    left: 0;
+    right: 0;
+  }
+  .sideBrand {
+    display: none;
+  }
+  #panelMenu {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px 10px;
+  }
+  .sideLabel {
+    grid-column: 1/-1;
+    margin: 20px 14px 3px;
+  }
+  .sideUser {
+    padding: 12px 10px;
+  }
+  .kpis,
+  .overviewGrid {
+    gap: 12px;
+  }
+  .kpis button {
+    padding: 14px;
+  }
+  .kpis .kpiIcon {
+    width: 29px;
+    height: 29px;
+    top: 10px;
+    right: 10px;
+  }
+  .kpiIcon svg {
+    width: 17px;
+  }
+  .kpis b {
+    font-size: 24px;
+  }
+  .overviewGrid {
+    grid-template-columns: minmax(0, 1.55fr) minmax(275px, 1fr);
+  }
+  .panelCard {
+    padding: 17px;
+  }
+  .staffInner {
+    padding-top: 22px;
+  }
+  #staff .accessPage {
+    grid-template-columns: 1fr;
+  }
+  .accessArt {
+    display: none;
+  }
+  #staff .accessPage {
+    background: var(--peach);
+  }
+  .accessForm {
+    background: #fff;
+    border-radius: 20px;
+  }
+}
+@media (max-width: 1130px) {
+  .kpis button {
+    font-size: 13px;
+  }
+  #staff .bizMoney {
+    grid-template-columns: 1fr 1fr;
+  }
+  #staff h2 {
+    font-size: 17px;
+  }
+  #staff .between {
+    gap: 6px;
+  }
+  .upcoming button {
+    grid-template-columns: 75px 1fr auto auto;
+    gap: 8px;
+  }
+}
+@media (min-width: 761px) and (max-width: 857px),
+  (min-width: 981px) and (max-width: 1060px) {
+  .kpis .kpiIcon {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .staffMain {
+    --gutter: 16px;
+  }
+  .staffHeading {
+    margin-bottom: 17px;
+  }
+  #staff h1 {
+    font-size: clamp(23px, 6.6vw, 29px);
+    gap: 5px;
+  }
+  .staffHeading h1 svg {
+    width: 22px;
+    height: 22px;
+    transform: translate(0, -6px);
+  }
+  .reloadStaff {
+    padding: 11px;
+    border-radius: 11px;
+  }
+  .reloadStaff span {
+    display: none;
+  }
+  .staffBar {
+    gap: 10px;
+  }
+  .viewWeb {
+    gap: 5px;
+    font-size: 13px;
+    padding-left: 10px;
+  }
+  .storeTag {
+    font-size: 14px;
+    gap: 6px;
+  }
+  .staffLocale {
+    font-size: 12px;
+  }
+  .staffDate {
+    font-size: 13px;
+    margin-top: 4px;
+  }
+  #staff .sideUser {
+    padding: 13px 10px;
+  }
+  #panelMenu {
+    gap: 1px 5px;
+  }
+  #panelMenu button {
+    padding: 12px 9px;
+    gap: 8px;
+    font-size: 14px;
+  }
+  .kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .kpis button {
+    padding: 15px 14px;
+  }
+  .kpis .kpiIcon {
+    top: 12px;
+    right: 10px;
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+  }
+  .kpis b {
+    margin: 7px 0 3px;
+  }
+  #staff .kpis small {
+    font-size: 12px;
+  }
+  .overviewGrid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .plot {
+    height: 131px;
+    margin: 28px 16px 30px 39px;
+  }
+  .plot .line span,
+  .xLabel {
+    font-size: 10px;
+  }
+  .plot .line span {
+    right: calc(100% + 9px);
+  }
+  .plot .point:before {
+    width: 5px;
+    height: 5px;
+  }
+  #staff .between select {
+    font-size: 12px;
+    max-width: 129px;
+    padding: 6px;
+  }
+  .panelCard {
+    padding: 17px 16px;
+    border-radius: 15px;
+  }
+  .topList {
+    margin-top: 12px;
+    gap: 10px;
+  }
+  .foodPic {
+    width: 41px;
+    height: 41px;
+  }
+  .overviewGrid > .panelCard:nth-child(2) {
+    order: 3;
+  }
+  .upcoming button {
+    grid-template-columns: 72px minmax(0, 1fr) auto;
+    gap: 6px;
+  }
+  .upcoming button > svg {
+    display: none;
+  }
+  #staff .badge {
+    font-size: 11px;
+    padding: 5px 8px;
+  }
+  #staff .stats {
+    gap: 6px;
+  }
+  #staff .stats > div,
+  #staff .bizMoney > div {
+    padding: 12px;
+    font-size: 12px;
+    border-radius: 12px;
+  }
+  #staff .stats b,
+  #staff .bizMoney b {
+    font-size: 23px;
+  }
+  #staff .bizMoney {
+    gap: 10px;
+  }
+  #staff .bizMoney > div {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  #staff #crm > form:has([name="notes"]),
+  #staff #crm > form:has([name="value"]) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #staff #crm > form:has([name="value"]) button {
+    margin: 0;
+  }
+  #staff #crm > form,
+  #staffBody > form {
+    padding: 16px;
+  }
+  #staff .bizCard summary {
+    font-size: 13px;
+    gap: 5px;
+  }
+  #staff .bizCard summary .foodPic {
+    width: 36px;
+    height: 36px;
+  }
+  #staff .quotas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #staff #people button {
+    gap: 9px;
+    padding: 12px;
+  }
+  #staff #people i {
+    width: 32px;
+    height: 32px;
+    font-size: 14px;
+  }
+  #staff #people em {
+    font-size: 12px;
+  }
+  #staff #people small {
+    font-size: 12px;
+  }
+  #staff input:not([type="checkbox"]),
+  #staff select,
+  #staff textarea {
+    font-size: 16px;
+  }
+  #staff .accessPage {
+    background: #fff;
+  }
+  .accessForm {
+    padding: 26px;
+  }
+}
+@media (max-width: 399px) {
+  .storeName svg {
+    display: none;
+  }
+  .kpis .kpiIcon {
+    width: 23px;
+    height: 23px;
+    right: 9px;
+    top: 10px;
+  }
+  .kpis button {
+    padding: 13px 11px;
+    font-size: 12px;
+  }
+  .kpiIcon svg {
+    width: 15px;
+    height: 15px;
+  }
+  #staff h2 {
+    font-size: 16px;
+  }
+}
+@media (max-width: 359px) {
+  .staffMain {
+    --gutter: 12px;
+  }
+  .storeTag {
+    font-size: 13px;
+  }
+  .staffBar {
+    gap: 6px;
+  }
+  .viewWeb svg,
+  .kpis .kpiIcon,
+  .staffHeading h1 svg {
+    display: none;
+  }
+  .panelCard {
+    padding: 13px;
+  }
+  #staff .between select {
+    max-width: 124px;
+    flex-shrink: 0;
+  }
+  #staff .between h2 {
+    font-size: 15px;
+  }
+  .plot .line span,
+  .xLabel {
+    font-size: 9px;
+  }
+  #staff #people i {
+    display: none;
+  }
+  #panelMenu button {
+    padding-inline: 3px;
+    font-size: 13px;
+  }
+}
+
+.storeTag .staffLogo {
+  display: none;
+}
+.storeName {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#staff .orderCard p strong {
+  font: 700 14px DM;
+}
+#staff .orderCard:focus {
+  border-color: #e26721;
+  box-shadow: 0 0 0 3px #ef7c2526;
+  outline: none;
+}
+#staff .filters {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+#staff .filters #findClient {
+  flex: 1;
+  min-width: min(100%, 290px);
+  margin: 0;
+  font-size: 15px;
+}
+#staff #people {
+  display: block;
+  background: white;
+  border-radius: 16px;
+  border: 1px solid var(--hair);
+  overflow: hidden;
+}
+#staff #people p {
+  padding: 10px 24px;
+}
+#staff #people button,
+.clientColumns {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) 0.7fr 0.8fr 1fr;
+  gap: 15px;
+  align-items: center;
+  padding: 17px 22px;
+}
+#staff #people button {
+  border: 0;
+  border-top: 1px solid var(--hair);
+  border-radius: 0;
+  font-size: 14px;
+  box-shadow: none;
+}
+#staff #people button:focus-visible {
+  outline-offset: -3px;
+}
+#staff #people button:hover {
+  background: #fffbf6;
+}
+.clientColumns {
+  font-size: 13px;
+  font-weight: 690;
+  color: #695c55;
+  background: #fdfcfa;
+  padding-block: 14px;
+}
+.clientColumns span:last-child {
+  text-align: right;
+  padding-right: 24px;
+}
+.clientIdentity {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+#staff #people .clientCount small {
+  display: none;
+}
+#staff #people button:nth-child(3n) i {
+  background: #e2f2eb;
+  color: #267858;
+}
+#staff #people button:nth-child(4n) i {
+  background: #ece9ff;
+  color: #7258bd;
+}
+#staff #people em {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #625854;
+  font-size: 14px;
+}
+#staff #people em.urgent {
+  color: #ab3a06;
+}
+#staff .clientTotal {
+  font-weight: 730;
+}
+#staff #checkAction {
+  grid-column: 1/-1;
+  background: #fff2e4;
+  color: #612d15;
+  padding: 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  border-radius: 12px;
+  margin: 12px 0;
+  font-weight: 650;
+}
+#staff #checkAction span {
+  margin-right: auto;
+}
+#staff #checkAction button {
+  width: auto;
+  padding: 10px 14px;
+  text-decoration: none;
+}
+@media (max-width: 760px) {
+  .storeTag .staffLogo {
+    display: block;
+    width: 99px;
+  }
+  .storeName,
+  .clientColumns {
+    display: none;
+  }
+  #staff .filters {
+    gap: 12px;
+  }
+  #staff #people {
+    border: 0;
+    background: none;
+    margin-top: 12px;
+  }
+  #staff #people button {
+    padding: 15px 13px;
+    border: 1px solid var(--hair);
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 12px;
+    align-items: center;
+    border-radius: 14px;
+    margin-bottom: 8px;
+  }
+  #staff #people .clientCount small {
+    display: inline;
+  }
+  #staff #people .clientCount {
+    grid-row: 2;
+    font-size: 12px;
+    color: #6b625b;
+  }
+  #staff #people .clientIdentity {
+    gap: 10px;
+  }
+  #staff #people .clientTotal {
+    justify-self: end;
+  }
+  #staff #people em {
+    font-size: 12px;
+    gap: 4px;
+  }
+  #staff #people .clientIdentity small {
+    font-size: 12px;
+  }
+}
+@media (max-width: 359px) {
+  .storeTag .staffLogo {
+    width: 85px;
+  }
+}

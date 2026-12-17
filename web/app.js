@@ -90,7 +90,10 @@ const selectDay = (fn) =>
     )
     .join("")}</select></label>`;
 function fail(e) {
-  $("#error").textContent = t(
+  if (managing() && e.message === "auth" && session) expirePanel();
+  const target = managing() ? $("#staffError") : $("#error");
+  if (!target) return;
+  target.textContent = t(
     {
       stale:
         "El panel ha cambiado. Actualiza antes de continuar.|El tauler ha canviat. Actualitza abans de continuar.",
@@ -110,9 +113,10 @@ function fail(e) {
     }[e.message] ||
       "No se pudo completar. Vuelve a intentarlo.|No s’ha pogut completar. Torna-ho a provar.",
   );
+  if (managing()) target.scrollIntoView({ block: "nearest" });
 }
 window.addEventListener("unhandledrejection", (e) => {
-  if (!box.open) show("Utopping", "");
+  if (!managing() && !box.open) show("Utopping", "");
   fail(e.reason);
 });
 async function api(op, args = {}) {
@@ -133,7 +137,8 @@ async function api(op, args = {}) {
     headers: {
       "Content-Type": "application/json",
     },
-    credentials: session || op === "login" ? "same-origin" : "omit",
+    credentials:
+      session || op === "login" || op === "session" ? "same-origin" : "omit",
     body: JSON.stringify(a),
   });
   const data = await r.json();
@@ -142,7 +147,6 @@ async function api(op, args = {}) {
 }
 function show(title, s) {
   box.removeAttribute("data-watch");
-  box.classList.remove("board");
   $("#title").textContent = t(title);
   $("#content").innerHTML = s;
   $("#error").textContent = "";
@@ -375,17 +379,35 @@ let selected = [0, ...preferences[0]],
   mode = "pickup",
   zone = "A",
   pastryKey = "";
-language(false);
-startMotion();
-if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-  $(".copy").animate(
-    [
-      { opacity: 0, transform: "translateY(25px)" },
-      { opacity: 1, transform: "none" },
-    ],
-    { duration: 650, easing: "ease-out" },
+function managing() {
+  return document.body.classList.contains("managing");
+}
+function staffRoute() {
+  return (
+    location.pathname === "/panel" ||
+    /^#(?:crm|panel)(?:\/|$)/.test(location.hash) ||
+    (window.crmDemo && !location.hash)
   );
 }
+let storeStarted = false;
+function startStore() {
+  document.body.classList.remove("managing");
+  language(false);
+  if (storeStarted) return;
+  storeStarted = true;
+  startMotion();
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    $(".copy").animate(
+      [
+        { opacity: 0, transform: "translateY(25px)" },
+        { opacity: 1, transform: "none" },
+      ],
+      { duration: 650, easing: "ease-out" },
+    );
+  }
+}
+if (staffRoute()) document.body.classList.add("managing");
+else startStore();
 
 function price(lines) {
   return (
@@ -718,7 +740,7 @@ function startMotion() {
     update();
   }
   function scroll() {
-    if (reduce.matches) return;
+    if (reduce.matches || managing()) return;
     target = Math.min(1, Math.max(0, scrollY / threshold));
     if (target < 0.7 && scrollY < previousY && released) reset();
     previousY = scrollY;

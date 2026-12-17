@@ -97,7 +97,9 @@ function route(req, res, web, files) {
       res,
       "User-agent: *\n" +
         (indexable
-          ? "Allow: /\nDisallow: /api\nSitemap: " + origin + "/sitemap.xml"
+          ? "Allow: /\nDisallow: /api\nDisallow: /panel\nSitemap: " +
+            origin +
+            "/sitemap.xml"
           : "Disallow: /") +
         "\n",
       "text/plain; charset=utf-8",
@@ -116,6 +118,18 @@ function route(req, res, web, files) {
   if (url === "/index.html") {
     res.writeHead(308, { Location: "/" });
     return res.end();
+  }
+  if (url === "/panel") {
+    res.setHeader("X-Robots-Tag", "noindex, nofollow");
+    return send(
+      req,
+      res,
+      home
+        .replace(/<title>.*?<\/title>/, "<title>Utopping · Panel</title>")
+        .replace("<body>", '<body class="managing">'),
+      "text/html; charset=utf-8",
+      url,
+    );
   }
   if (url === "/") {
     const html = home.replace(
