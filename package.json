@@ -1,0 +1,16 @@
+{
+  "name": "utopping-cafe",
+  "private": true,
+  "version": "0.3.0",
+  "description": "UTOPPING Viladecans · Web bilingüe, pedidos, reservas y gestión de cafetería",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node system/server.cjs",
+    "dev": "node --watch system/server.cjs",
+    "test": "node --test tests/*.cjs",
+    "build": "npm run offline",
+    "offline": "node scripts/offline.cjs"
+  }
+}
