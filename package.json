@@ -11,6 +11,7 @@
     "dev": "node --watch system/server.cjs",
     "test": "node --test tests/*.cjs",
     "build": "npm run offline",
-    "offline": "node scripts/offline.cjs"
+    "offline": "node scripts/offline.cjs",
+    "progreso": "node scripts/progreso.cjs"
   }
 }

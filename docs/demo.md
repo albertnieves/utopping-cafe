@@ -18,7 +18,7 @@ Abre Descubrir el café, despliega El secado y El tueste. Pulsa Toppings y ense�
 
 ## Dos formas de enseñar la web
 
-- Para ensayar sin instalar nada, abre dist/Utopping.html en el navegador de escritorio. Usa una sola pestaña para ambos papeles. Se guarda en ese navegador si permite almacenamiento local. Los enlaces externos necesitan internet.
+- Para ensayar sin servidor, genera el archivo con `npm run build` usando Node.js 24 o superior y abre `dist/Utopping.html` en el navegador de escritorio. Usa una sola pestaña para ambos papeles. Se guarda en ese navegador si permite almacenamiento local. Los enlaces externos necesitan internet.
 - Para conectar móvil y ordenador usa Node.js 24 o superior. Descomprime y abre Abrir.command en Mac desde Terminal con bash Abrir.command dentro de la carpeta utopping-cafe. Usa la URL del Mac y la del móvil que imprime. El PIN se genera al arrancar. Ambos dispositivos deben estar en la misma red privada de confianza. Si la red aísla los dispositivos usa la demo de un navegador.
 - En otros sistemas lanza npm start desde la carpeta y abre http://127.0.0.1:3286 para uso local. Configura HOST y PORT para cambiar la interfaz y el puerto. El panel requiere el PIN que aparece en la consola. Control+C detiene el servicio. Los datos permanecen en data/utopping.sqlite. Para una sesión temporal usa DB_FILE=:memory:.
 - Desde la raíz usa `npm run offline` para regenerar el HTML y `npm test` para probar la API con una base temporal en memoria.
