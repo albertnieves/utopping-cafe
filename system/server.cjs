@@ -64,7 +64,7 @@ function login(ip, code, username = "") {
 const files = fs
   .readdirSync(web)
   .filter((n) =>
-    /^(favicon\.svg|compartir\.jpg|legal\.js|notice\.js|business\.js|dashboard\.js|crm\.js|clients\.js|reservations\.js|toppings\.js|app\.js|logic\.js|style\.css|embla-carousel\.umd\.js|[a-z0-9]+\.(webp|woff2))$/.test(
+    /^(favicon\.svg|splash\.mp4|compartir\.jpg|legal\.js|notice\.js|business\.js|dashboard\.js|crm\.js|clients\.js|reservations\.js|toppings\.js|app\.js|logic\.js|style\.css|embla-carousel\.umd\.js|[a-z0-9]+\.(webp|woff2))$/.test(
       n,
     ),
   );

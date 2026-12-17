@@ -4,6 +4,8 @@ Propuesta privada de Albert Nieves para enseñar cómo pasar del vídeo de produ
 
 ## Guion de 90 segundos
 
+Empieza en la portada. Invita a Mohammed a tocar el grano sobre la taza o deslizar la página hacia abajo. Tras la salpicadura, puede tocar la taza o pulsar «Repetir la caída». Con la reducción de movimiento activada, la portada se mantiene estática. También tienes el [vídeo con la repetición a cámara lenta](mieludo.mp4).
+
 «Vamos a acompañar el Café Mieludo con dos croissants diferentes. ¿Cómo los prepararías tú?»
 
 Abre Descubrir el café, despliega El secado y El tueste. Pulsa Toppings y enseña el vídeo de la barra. Añade Kinder con Oreo y chocolate con Lotus. El subtotal de referencia es de 10,60 €. Elige la recogida con un alias de prueba y revisa las dos combinaciones en el panel para la fecha elegida. Para enseñar el reparto usa una dirección ficticia. Just Eat requiere repetir la selección y confirmar allí. No se transfieren pedidos ni datos.

@@ -4,6 +4,42 @@ process.env.DB_FILE = ":memory:";
 process.env.STAFF_PIN = crypto.randomUUID();
 const server = require("../system/server.cjs");
 const { days } = require("../web/logic.js");
+test("Café Mieludo · entrega de vídeo completo y por rangos", async (t) => {
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  t.after(() => new Promise((resolve) => server.close(resolve)));
+  const url = "http://127.0.0.1:" + server.address().port + "/splash.mp4";
+  const head = await fetch(url, { method: "HEAD" });
+  const size = Number(head.headers.get("content-length"));
+  assert.equal(head.headers.get("content-type"), "video/mp4");
+  assert.equal(head.headers.get("accept-ranges"), "bytes");
+  assert.ok(size > 0);
+  const full = Buffer.from(await (await fetch(url)).arrayBuffer());
+  assert.equal(full.length, size);
+  assert.equal(full.toString("ascii", 4, 8), "ftyp");
+  for (const [range, start, end] of [
+    ["0-1", 0, 1],
+    ["2-", 2, size - 1],
+    ["-16", size - 16, size - 1],
+    [`${size - 10}-${size + 10}`, size - 10, size - 1],
+  ]) {
+    const res = await fetch(url, { headers: { Range: "bytes=" + range } });
+    assert.equal(res.status, 206);
+    assert.equal(
+      res.headers.get("content-range"),
+      `bytes ${start}-${end}/${size}`,
+    );
+    assert.equal(res.headers.get("content-encoding"), null);
+    assert.deepEqual(
+      Buffer.from(await res.arrayBuffer()),
+      full.subarray(start, end + 1),
+    );
+  }
+  const invalid = await fetch(url, {
+    headers: { Range: "bytes=" + size + "-" },
+  });
+  assert.equal(invalid.status, 416);
+  assert.equal(invalid.headers.get("content-range"), "bytes */" + size);
+});
 test("SEO, enlaces locales, políticas, 404, métricas privadas y límites", async (t) => {
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
   t.after(() => server.close());

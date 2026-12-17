@@ -6,9 +6,9 @@
 
 **Del vídeo de un croissant a un pedido listo para recoger.** Una propuesta para que quien descubre UTOPPING en redes pueda elegir sus toppings o reservar una fruta helada desde el móvil, y para que el equipo sepa qué preparar y a qué hora.
 
-[Ver el personalizador en vídeo · 10 s](docs/personalizador.mp4) · [Presentar la demo en 90 segundos](docs/demo.md) · [Probar las reservas](docs/reservas.md) · [Hoja de ruta](docs/hoja-de-ruta.md)
+[Ver la caída del grano · 8 s](docs/mieludo.mp4) · [Ver el personalizador · 10 s](docs/personalizador.mp4) · [Presentar la demo en 90 segundos](docs/demo.md) · [Probar las reservas](docs/reservas.md) · [Hoja de ruta](docs/hoja-de-ruta.md)
 
-![Portada de UTOPPING con el Café Mieludo y el grano que cae al desplazarse](docs/portada.png)
+[![Una gota se eleva sobre la crema del Café Mieludo en la portada de UTOPPING](docs/portada.png)](docs/mieludo.mp4)
 
 ## ¿Dónde estamos?
 
@@ -20,7 +20,9 @@
 
 ### Un café y un postre a tu manera
 
-Al desplazarte por la portada, el grano cae en la taza de Café Mieludo. Después puedes elegir entre croissant, donut, vaso de fresas y cheesecake. La foto cambia con la crema y el crujiente cae sobre el postre. Si vuelves a la base anterior, recuperas tu combinación.
+Desliza la portada o toca el grano para que caiga en la taza de Café Mieludo. La crema se abre, una gota se eleva y las ondas se disipan. Toca la taza para repetir. La [animación en 3D](scripts/coffee) se prepara de antemano y respeta la preferencia del dispositivo de reducir el movimiento.
+
+Después puedes elegir entre croissant, donut, vaso de fresas y cheesecake. La foto cambia con la crema y el crujiente cae sobre el postre. Si vuelves a la base anterior, recuperas tu combinación.
 
 ![Configurador fotográfico con selección de base, crema y crujiente](docs/personalizador.png)
 

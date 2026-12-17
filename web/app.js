@@ -376,8 +376,8 @@ let selected = [0, ...preferences[0]],
   zone = "A",
   pastryKey = "";
 language(false);
+startMotion();
 if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-  startMotion();
   $(".copy").animate(
     [
       { opacity: 0, transform: "translateY(25px)" },
@@ -543,61 +543,214 @@ async function sendBakery(e) {
 function startMotion() {
   const bean = $("#bean"),
     art = $(".art"),
-    ring = $("#ripples"),
-    hero = $("main"),
-    track = $(".runway");
-  let waiting = false,
-    landed = false;
-  function paint() {
-    waiting = false;
+    photo = $(".art > img"),
+    video = $("#ripples"),
+    control = $(".scrolltip"),
+    hero = $("#inicio"),
+    track = $(".runway"),
+    reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  let phase = 0,
+    target = 0,
+    threshold,
+    unit;
+  let previousY = scrollY,
+    lastTime,
+    frame,
+    timeout;
+  let released = false,
+    landed = false,
+    take = 0;
+
+  // Anchor the shot to the pixels of the photo, including its letterboxing.
+  // Both layers inherit the camera move, so zoom never shifts the impact.
+  function measure() {
     const w = art.clientWidth,
       h = art.clientHeight;
-    const ratio =
-      getComputedStyle($(".art > img")).objectFit === "cover"
-        ? Math.max(w / 3, h / 2)
-        : Math.min(w / 3, h / 2);
-    const x = w * 0.5 + ratio * 0.23,
-      y = h * 0.5 - ratio * 0.13;
-    const p = Math.min(
+    unit = Math.min(w / 1536, h / 1024);
+    const x = w / 2 + 116 * unit,
+      y = h / 2 - 66 * unit;
+    Object.assign(video.style, {
+      left: x - 240 * unit + "px",
+      top: y - 240 * unit + "px",
+      width: 480 * unit + "px",
+      height: 384 * unit + "px",
+    });
+    Object.assign(bean.style, {
+      left: x + "px",
+      top: y + "px",
+      width: 199 * unit + "px",
+    });
+    // The cup and the bean activate the same accessible replay control.
+    Object.assign($(".drop-area").style, {
+      left: x - 235 * unit + "px",
+      top: y - 405 * unit + "px",
+      width: 470 * unit + "px",
+      height: 720 * unit + "px",
+    });
+    threshold = Math.max(
       1,
-      Math.max(
-        0,
-        scrollY / (track.offsetHeight + hero.parentElement.offsetTop || 1),
-      ),
+      (track.offsetHeight + hero.parentElement.offsetTop) * 0.54,
     );
-    const fall = Math.min(1, p / 0.72);
-    const hit = Math.max(0, (p - 0.72) / 0.28);
-    $(".scrolltip").style.opacity = Math.max(0, 1 - p * 5);
-    bean.style.left = x + Math.sin(fall * Math.PI) * w * 0.037 + "px";
-    bean.style.top = y - (1 - fall * fall) * ratio * 0.63 + "px";
-    bean.style.transform = `translate(-50%,-50%) rotate(${-42 + fall * 278}deg) scale(${1 - 0.48 * fall})`;
-    bean.style.opacity = fall < 1 ? 1 : 0;
-    ring.style.left = x + "px";
-    ring.style.top = y + "px";
-    ring.style.width = ratio * 0.94 + "px";
-    if (!landed && fall >= 1) {
-      landed = true;
-      splash(ring);
-    }
-    if (fall < 0.96 && landed) {
-      landed = false;
-      cancelAnimationFrame(ring.frame);
-      ring.getContext("2d").clearRect(0, 0, 640, 640);
-    }
+    scroll();
+    if (!landed) position();
   }
-  const update = () => {
-    if (!waiting) {
-      waiting = true;
-      requestAnimationFrame(paint);
-    }
-  };
-  window.addEventListener("scroll", update, { passive: true });
-  new ResizeObserver(update).observe(art);
-  paint();
+
+  function prepare() {
+    if (reduce.matches || video.hasAttribute("src")) return;
+    video.muted = true;
+    video.preload = "auto";
+    video.src = video.dataset.src;
+  }
+
+  function reset() {
+    take++;
+    clearTimeout(timeout);
+    video.pause();
+    video.style.opacity = 0;
+    if (video.readyState) video.currentTime = 0;
+    hero.classList.remove("closeup");
+    control.disabled = false;
+    control.classList.remove("replay");
+    landed = released = false;
+    phase = 0;
+  }
+
+  function finish() {
+    if (!landed) return;
+    take++;
+    clearTimeout(timeout);
+    video.pause();
+    video.style.opacity = bean.style.opacity = 0;
+    hero.classList.remove("closeup");
+    control.classList.add("replay");
+    control.disabled = false;
+  }
+
+  // Seamless handoff 100 ms before contact. Keep the bean in place until
+  // a decoded frame is available, even on a slow first visit.
+  function impact() {
+    landed = true;
+    const id = ++take;
+    const reveal = () => {
+      if (id !== take) return;
+      clearTimeout(timeout);
+      // Some mobile browsers pause a playing video when it leaves the
+      // viewport without firing "ended". Never leave the replay locked.
+      timeout = setTimeout(finish, 2800);
+      bean.style.opacity = 0;
+      video.style.opacity = 1;
+    };
+    const sink = () => {
+      if (id !== take) return;
+      bean.animate(
+        [
+          { transform: bean.style.transform, opacity: 1 },
+          {
+            transform: "translate(-50%, -50%) rotate(230deg) scale(.43)",
+            opacity: 0,
+          },
+        ],
+        { duration: 155, easing: "ease-in" },
+      );
+      finish();
+    };
+    timeout = setTimeout(sink, 1200);
+    video.play().then(reveal, () => {
+      // Low-power mobile browsers can reject muted autoplay. Seek only
+      // when the previous frame is ready instead of queuing stale seeks.
+      if (id !== take) return;
+      if (video.error) return sink();
+      let start;
+      function seek(now) {
+        if (id !== take) return;
+        if (video.readyState >= 2 && !video.seeking) {
+          if (!start) {
+            start = now;
+            reveal();
+          }
+          const t = (now - start) / 1000;
+          if (t >= video.duration) return finish();
+          video.currentTime = t;
+        }
+        requestAnimationFrame(seek);
+      }
+      requestAnimationFrame(seek);
+    });
+  }
+
+  function position() {
+    // At phase 1 these match bean() at t = -0.10 in the renderer.
+    const dx = 11.5 * phase + 24 * Math.sin(Math.PI * phase);
+    const dy = -322 + 214.4 * phase ** 2 * (1 + 0.36 * (1 - phase));
+    // Let spin and perspective settle before crossing into the shot.
+    const angle = -42 + 244.2 * phase + 145.2 * phase ** 2 * (1 - phase);
+    const scale = 1 - (101.5 * phase + 89 * phase ** 2 * (1 - phase)) / 199;
+    bean.style.transform = `translate(-50%, -50%) translate(${dx * unit}px,${dy * unit}px) rotate(${angle}deg) scale(${scale})`;
+    bean.style.opacity = 1;
+    hero.classList.toggle("closeup", phase > 0.35);
+  }
+
+  function paint(now) {
+    frame = 0;
+    if (landed || reduce.matches) return;
+    const step = Math.min(50, Math.max(0, now - lastTime)) / 500;
+    lastTime = now;
+    // Once released, gravity carries the last third even if scrolling stops.
+    const goal = released ? 1 : target * 0.67;
+    phase += Math.max(-step, Math.min(step, goal - phase));
+    position();
+    if (phase === 1) impact();
+    else if (phase !== goal) frame = requestAnimationFrame(paint);
+  }
+
+  function update() {
+    if (frame || landed || reduce.matches) return;
+    lastTime = performance.now();
+    frame = requestAnimationFrame(paint);
+  }
+  function release() {
+    prepare();
+    released = true;
+    // Warm up the composited video layer during the fall. A fully hidden
+    // video can lose the opening frames while the browser allocates it.
+    video.style.opacity = 0.003;
+    control.disabled = true;
+    update();
+  }
+  function scroll() {
+    if (reduce.matches) return;
+    target = Math.min(1, Math.max(0, scrollY / threshold));
+    if (target < 0.7 && scrollY < previousY && released) reset();
+    previousY = scrollY;
+    if (released) return;
+    if (target > 0) prepare();
+    if (target === 1) release();
+    else update();
+  }
+  control.addEventListener("click", () => {
+    if (landed) reset();
+    release();
+  });
+  video.addEventListener("ended", finish);
+  window.addEventListener("scroll", scroll, { passive: true });
+  reduce.addEventListener("change", () => {
+    reset();
+    if (!reduce.matches) measure();
+  });
+  const resize = new ResizeObserver(measure);
+  resize.observe(art);
+  resize.observe(track);
+  measure();
+  if (!navigator.connection?.saveData) {
+    if (photo.complete) prepare();
+    else photo.addEventListener("load", prepare, { once: true });
+  }
+
   const enter = new IntersectionObserver((entries) =>
     entries.forEach(({ target, isIntersecting }) => {
       if (!isIntersecting) return;
       enter.unobserve(target);
+      if (reduce.matches) return;
       target.animate(
         [
           { opacity: 0.3, transform: "translateY(25px)" },
@@ -610,106 +763,4 @@ function startMotion() {
   document
     .querySelectorAll("section h2,.steps,#menuPhoto")
     .forEach((el) => enter.observe(el));
-}
-
-// A short, time-based impact continues after the scroll gesture stops.
-function splash(canvas) {
-  const ctx = canvas.getContext("2d"),
-    start = performance.now(),
-    tau = 2 * Math.PI;
-  function frame(now) {
-    const t = (now - start) / 1050;
-    ctx.clearRect(0, 0, 640, 640);
-    if (t > 1) return;
-    ctx.save();
-    ctx.translate(320, 320);
-    function liquid(x, y, r, h, angle = 0) {
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.rotate(angle);
-      ctx.scale(r, h);
-      let g = ctx.createRadialGradient(-0.36, -0.45, 0.05, 0, 0, 1);
-      for (const [p, c] of [
-        [0, "#fff2bb"],
-        [0.19, "#eb9837"],
-        [0.57, "#a34409"],
-        [0.9, "#502008"],
-        [1, "#eca951"],
-      ])
-        g.addColorStop(p, c);
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.arc(0, 0, 1, 0, tau);
-      ctx.fill();
-      ctx.restore();
-    }
-    for (let i = 0; i < 3; i++) {
-      const a = t - i * 0.12;
-      if (a <= 0) continue;
-      ctx.globalAlpha = (1 - a) ** 1.4;
-      const r = 245 * Math.sqrt(a);
-      for (const [offset, c] of [
-        [4, "#592303"],
-        [0, "#ffd57d"],
-      ]) {
-        ctx.strokeStyle = c;
-        ctx.lineWidth = 7 * (1 - a) + 1;
-        ctx.beginPath();
-        ctx.ellipse(0, offset, r, r * 0.49, 0, 0, tau);
-        ctx.stroke();
-      }
-    }
-    ctx.globalAlpha = 1;
-    const f = Math.min(1, t / 0.49),
-      height = 108 * Math.sin(Math.PI * f);
-    if (f < 1) {
-      const g = ctx.createLinearGradient(-90, 0, 90, 0);
-      ["#6b2405", "#fab44d", "#853202", "#ffbb51", "#753006"].forEach((c, i) =>
-        g.addColorStop(i / 4, c),
-      );
-      ctx.fillStyle = g;
-      ctx.globalAlpha = Math.min(1, 5 * (1 - f));
-      ctx.beginPath();
-      for (let j = 0; j <= 160; j++) {
-        const a = (j * tau) / 160,
-          r = 43 + 64 * f + height * 0.14;
-        const y =
-          r * 0.42 * Math.sin(a) -
-          height *
-            (0.45 +
-              0.4 * Math.pow(0.5 + 0.5 * Math.sin(9 * a), 3) +
-              0.09 * Math.cos(5 * a));
-        ctx.lineTo(r * Math.cos(a), y);
-      }
-      for (let j = 160; j >= 0; j--) {
-        let a = (j * tau) / 160;
-        ctx.lineTo(
-          (47 + 60 * f) * Math.cos(a),
-          0.42 * (47 + 60 * f) * Math.sin(a),
-        );
-      }
-      ctx.fill();
-    }
-    for (let j = 0; j < 16; j++) {
-      const a = (tau * j) / 16,
-        q = t / (0.43 + (0.23 * (j % 4)) / 3);
-      if (q > 1) continue;
-      ctx.globalAlpha = Math.min(1, (1 - q) * 8);
-      const x = (30 + q * 190) * Math.cos(a),
-        y =
-          (14 + q * 98) * Math.sin(a) -
-          (100 + ((j * 73) % 120)) * 4 * q * (1 - q);
-      liquid(x, y, 5 + (j % 6), 8 + (j % 8), Math.cos(a) * 0.5);
-    }
-    const v = (t - 0.12) / 0.62;
-    if (v > 0 && v < 1) {
-      ctx.globalAlpha = Math.min(1, (1 - v) * 10, v * 15);
-      const y = -244 * 4 * v * (1 - v);
-      liquid(0, 0, 45 * (1 - v), 16);
-      liquid(0, y, 23, 29 + 18 * Math.abs(v - 0.5));
-    }
-    ctx.restore();
-    canvas.frame = requestAnimationFrame(frame);
-  }
-  canvas.frame = requestAnimationFrame(frame);
 }

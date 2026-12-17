@@ -58,6 +58,32 @@ function send(req, res, body, type, key) {
   res.setHeader("Vary", "Accept-Encoding");
   res.end(body);
 }
+// Safari probes the first two bytes before requesting the rest of the clip.
+function sendVideo(req, res, filename) {
+  const { size } = fs.statSync(filename);
+  let start = 0,
+    end = size - 1;
+  const range = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || "");
+  res.setHeader("Content-Type", "video/mp4");
+  res.setHeader("Accept-Ranges", "bytes");
+  if (range && (range[1] || range[2])) {
+    if (range[1]) {
+      start = Number(range[1]);
+      if (range[2]) end = Math.min(end, Number(range[2]));
+    } else start = Math.max(0, size - Number(range[2]));
+    if (start > end) {
+      res.writeHead(416, { "Content-Range": "bytes */" + size });
+      return res.end();
+    }
+    res.statusCode = 206;
+    res.setHeader("Content-Range", `bytes ${start}-${end}/${size}`);
+  }
+  res.setHeader("Content-Length", end - start + 1);
+  if (req.method === "HEAD") return res.end();
+  const stream = fs.createReadStream(filename, { start, end });
+  res.on("close", () => stream.destroy());
+  stream.on("error", () => res.destroy()).pipe(res);
+}
 function route(req, res, web, files) {
   const url = req.url.split("?")[0];
   const ca = url.startsWith("/ca/");
@@ -109,6 +135,7 @@ function route(req, res, web, files) {
       webp: "image/webp",
     }[file.split(".").pop()];
     res.setHeader("Cache-Control", "public, max-age=0, must-revalidate");
+    if (file === "splash.mp4") return sendVideo(req, res, path.join(web, file));
     return send(req, res, fs.readFileSync(path.join(web, file)), mime, url);
   }
   const found = pages.includes(page);

@@ -19,7 +19,7 @@ page = page.replace(
 );
 const files = fs
   .readdirSync(web)
-  .filter((name) => /\.(webp|woff2|svg)$/.test(name));
+  .filter((name) => /\.(webp|woff2|svg|mp4)$/.test(name));
 const data = new Map(
   files.map((file) => [
     file,
@@ -28,12 +28,14 @@ const data = new Map(
         ? "font/woff2"
         : file.endsWith(".svg")
           ? "image/svg+xml"
-          : "image/webp") +
+          : file.endsWith(".mp4")
+            ? "video/mp4"
+            : "image/webp") +
       ";base64," +
       fs.readFileSync(path.join(web, file)).toString("base64"),
   ]),
 );
-page = page.replace(/\b[a-z0-9]+\.(?:webp|woff2|svg)\b/g, (name) => {
+page = page.replace(/\b[a-z0-9]+\.(?:webp|woff2|svg|mp4)\b/g, (name) => {
   if (!data.has(name)) throw new Error("Falta " + name);
   return data.get(name);
 });

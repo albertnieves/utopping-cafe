@@ -200,13 +200,11 @@ p {
   inset: 0 0 0 auto;
   width: 73%;
   pointer-events: none;
-  transform: translateY(var(--shift, 0px));
 }
 .art > img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  mask-image: linear-gradient(to right, transparent, #000 27%);
+  object-fit: contain;
 }
 .note {
   position: absolute;
@@ -472,6 +470,20 @@ dialog h3 {
 #content > .row {
   flex-wrap: wrap;
 }
+@media (min-width: 1001px) and (max-width: 1279px) {
+  header {
+    padding: 0 4vw;
+    white-space: nowrap;
+  }
+  nav {
+    font-size: 14px;
+    gap: 1.8vw;
+  }
+  header .cta {
+    padding: 14px 18px;
+    font-size: 14px;
+  }
+}
 @media (max-width: 1000px) {
   nav {
     display: none;
@@ -482,14 +494,6 @@ dialog h3 {
   }
   .note {
     left: 32%;
-  }
-  .art > img {
-    object-fit: contain;
-    mask-image: radial-gradient(
-      ellipse 65% 48% at 62% 50%,
-      #000 70%,
-      transparent
-    );
   }
 }
 @media (max-width: 760px) {
@@ -561,7 +565,8 @@ dialog h3 {
   }
   .art > img {
     display: block;
-    mask-image: linear-gradient(transparent, #000 14%);
+    height: auto;
+    mask-image: linear-gradient(transparent, #000 15%, #000 89%, transparent);
   }
   main {
     display: flex;
@@ -967,23 +972,33 @@ h1 svg {
 }
 #bean {
   overflow: hidden;
-  background-size: 400% 300%;
   aspect-ratio: 1;
-}
-#bean {
-  background-position: 100% 100%;
-  width: 13%;
+  opacity: 0;
   filter: drop-shadow(3px 7px 5px #5c260636);
 }
 #ripples {
-  width: 20%;
-  aspect-ratio: 2;
-  border-radius: 50%;
-  border: 3px solid #ffcd7b;
-  box-shadow:
-    0 3px 5px #5a2500,
-    inset 0 0 6px #391500;
   opacity: 0;
+  mask-image:
+    linear-gradient(to right, transparent, #000 4%, #000 96%, transparent),
+    linear-gradient(transparent, #000 5%, #000 95%, transparent);
+  mask-composite: intersect;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .drop-area {
+    position: absolute;
+    cursor: pointer;
+    pointer-events: auto;
+  }
+  .closeup .drop-area {
+    cursor: default;
+  }
+  #journey .art {
+    transform-origin: 47% 54%;
+    transition: transform 850ms cubic-bezier(0.25, 0.7, 0.2, 1);
+  }
+  #journey .closeup .art {
+    transform: scale(1.11);
+  }
 }
 #pastry.dish,
 #mini .dish,
@@ -1102,11 +1117,32 @@ h1 svg {
 }
 .scrolltip {
   position: absolute;
-  bottom: 2.5%;
+  bottom: 1.5%;
   left: 7%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  gap: 8px;
   font-weight: 750;
   font-size: 13px;
+  transition: opacity 180ms ease;
+}
+.scrolltip svg {
+  color: var(--orange);
+}
+.scrolltip:not(.replay) svg {
   animation: hint 1.8s ease-in-out infinite;
+}
+.scrolltip:not(.replay) :is(span, path):last-child,
+.scrolltip.replay :is(span, path):first-of-type {
+  display: none;
+}
+.scrolltip:enabled:hover {
+  color: var(--orange);
+}
+.scrolltip:disabled {
+  opacity: 0;
 }
 @keyframes hint {
   50% {
@@ -1117,24 +1153,17 @@ h1 svg {
   #journey main {
     min-height: max(47vw, calc(100svh - 90px));
   }
-  .art > img {
-    object-fit: contain;
-    mask-image:
-      linear-gradient(to right, transparent, #000 27%),
-      linear-gradient(transparent, #000 8%, #000 94%, transparent);
-    mask-composite: intersect;
-  }
 }
 @media (max-width: 760px) {
   .scrolltip {
-    bottom: 7px;
+    bottom: 0;
     left: 0;
     text-align: center;
     width: 100%;
-    font-size: 11px;
+    font-size: 12px;
   }
   #journey main {
-    padding-bottom: 30px;
+    padding-bottom: 42px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1142,7 +1171,7 @@ h1 svg {
     display: none;
   }
 }
-@media (min-width: 1001px) {
+@media (min-width: 761px) {
   .art > img {
     position: absolute;
     top: 50%;
@@ -1154,15 +1183,74 @@ h1 svg {
       linear-gradient(transparent, #000 14%, #000 89%, transparent);
     mask-composite: intersect;
   }
+  .copy h1 {
+    margin-bottom: max(42px, 3.65vw);
+  }
+  .copy p {
+    width: 81%;
+  }
 }
-.art #ripples {
-  height: auto;
-  aspect-ratio: 1;
-  border: none;
-  box-shadow: none;
-  border-radius: 0;
-  transform: translate(-50%, -50%);
-  opacity: 1;
+@media (min-width: 640px) and (max-width: 1100px) and (orientation: portrait) {
+  #journey main {
+    flex-direction: column;
+    justify-content: center;
+    min-height: calc(100svh - 94px);
+    padding-bottom: 48px;
+  }
+  .copy {
+    width: 100%;
+    text-align: center;
+    margin: 0;
+    padding: 4vw 0 0;
+    z-index: 1;
+  }
+  .copy .eyebrow {
+    justify-content: center;
+  }
+  .copy h1 {
+    font-size: 11vw;
+    margin: 2vw auto 5vw;
+  }
+  .copy h1 br,
+  #journey .rays {
+    display: none;
+  }
+  .copy h1 em {
+    margin-left: 0.18em;
+  }
+  .copy h1 svg {
+    width: 31%;
+    left: 45%;
+    bottom: -27%;
+  }
+  .copy p {
+    max-width: 48ch;
+    font-size: clamp(17px, 2.15vw, 22px);
+    margin: 0 auto 2.4vw;
+  }
+  .copy .more {
+    display: inline-block;
+    margin: 0 10px;
+  }
+  .art {
+    position: relative;
+    inset: auto;
+    width: min(119vw, 87svh);
+    align-self: center;
+    margin-left: -13%;
+    order: 2;
+  }
+  .art > img {
+    display: block;
+    position: static;
+    transform: none;
+    height: auto;
+  }
+  .scrolltip {
+    left: 0;
+    width: 100%;
+    bottom: 4px;
+  }
 }
 #stage {
   max-width: 540px;
