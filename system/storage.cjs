@@ -1,6 +1,7 @@
 const { DatabaseSync } = require("node:sqlite");
 const manageClients = require("../web/crm.js");
-const { apply, days, crmOps } = require("../web/logic.js");
+const { businessState, businessAction } = require("../web/business.js");
+const { apply, days, crmOps, bizOps } = require("../web/logic.js");
 const { createHash } = require("node:crypto");
 const digest = (key) => createHash("sha256").update(key).digest("hex");
 
@@ -13,6 +14,8 @@ function storage(filename) {
  );
  CREATE INDEX IF NOT EXISTS reservation_day ON reservations(day);
  CREATE INDEX IF NOT EXISTS reservation_review ON reservations(visible);
+ CREATE TABLE IF NOT EXISTS business(id INTEGER PRIMARY KEY, payload TEXT NOT NULL);
+ CREATE TABLE IF NOT EXISTS employees(username TEXT PRIMARY KEY, role TEXT, salt TEXT, hash TEXT);
  CREATE TABLE IF NOT EXISTS clients(id TEXT PRIMARY KEY, profile TEXT NOT NULL);
  CREATE TABLE IF NOT EXISTS schedule(day TEXT PRIMARY KEY, settings TEXT NOT NULL);
  CREATE TABLE IF NOT EXISTS events(seq INTEGER PRIMARY KEY, stamp INTEGER NOT NULL, action TEXT NOT NULL, day TEXT NOT NULL, reservation TEXT);`);
@@ -73,6 +76,15 @@ function storage(filename) {
       db.exec("ALTER TABLE demo RENAME TO demo_archive");
     }
   });
+  function loadBusiness() {
+    const row = db.prepare("SELECT payload FROM business WHERE id=1").get();
+    return row ? JSON.parse(row.payload) : businessState();
+  }
+  function saveBusiness(b) {
+    db.prepare("INSERT OR REPLACE INTO business VALUES(1,?)").run(
+      JSON.stringify(b),
+    );
+  }
   function execute(a, staff) {
     const { op, day, key } = a;
     if (typeof day !== "string" || !days(true).includes(day))
@@ -85,7 +97,7 @@ function storage(filename) {
           .all()
           .map((row) => JSON.parse(row.profile));
         const orders =
-          op === "crm" || op === "linkTicket"
+          op === "crm" || op === "linkTicket" || bizOps.includes(op)
             ? db
                 .prepare(
                   "SELECT details FROM reservations ORDER BY day DESC,rowid DESC",
@@ -93,7 +105,14 @@ function storage(filename) {
                 .all()
                 .map((row) => JSON.parse(row.details))
             : [];
+        if (bizOps.includes(op)) {
+          const b = loadBusiness();
+          const result = businessAction(b, clients, orders, a, days(true)[14]);
+          if (op !== "draft") saveBusiness(b);
+          return result;
+        }
         const result = manageClients(clients, orders, a);
+        if (op === "crm") result.business = loadBusiness();
         if (op === "deleteClient")
           db.prepare("DELETE FROM clients WHERE id=?").run(a.id);
         else if (op !== "crm")
@@ -129,7 +148,9 @@ function storage(filename) {
           state.orders.push({ ...existing, key });
         } else if (op !== "book" && op !== "mine") throw Error("invalid");
       }
+      if (op === "done") state.business = loadBusiness();
       const result = apply(state, a, staff);
+      if (op === "done") saveBusiness(state.business);
       if (op === "admin") {
         const dates = days(true);
         result.pending = Object.fromEntries(
@@ -165,6 +186,10 @@ function storage(filename) {
       return result;
     });
   }
-  return { execute, close: () => db.close() };
+  return {
+    execute,
+    employees: require("./employees.cjs")(db),
+    close: () => db.close(),
+  };
 }
 module.exports = storage;

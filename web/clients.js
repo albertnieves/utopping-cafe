@@ -8,10 +8,13 @@ function clearCRM() {
 }
 const dueNow = (c) => c.due && c.due <= days(true)[14];
 function crmPage(html) {
-  show("UTOPPING · CRM", '<section id="crm">' + html + "</section>");
+  show(
+    "UTOPPING · CRM",
+    '<section id="crm">' + businessNav() + html + "</section>",
+  );
   box.classList.add("board");
 }
-async function openCRM(id) {
+async function openCRM(id, view = "clients") {
   const version = ++panelVersion;
   box.removeAttribute("data-watch");
   try {
@@ -26,6 +29,8 @@ async function openCRM(id) {
     }
     throw e;
   }
+  activeView = view;
+  if (view !== "clients") return dashboard(view);
   if (id && directory.clients.some((c) => c.id === id)) return profile(id);
   const { clients, orders } = directory;
   crmPage(`<div class="links"><button onclick="admin()">← ${t("Reservas y cupos|Reserves i límits")}</button><button onclick="openCRM()">↻ ${t("Actualizar|Actualitza")}</button></div>
@@ -64,13 +69,15 @@ function profile(id) {
  <form onsubmit="saveProfile(event)">
  <label>${t("Nombre o alias|Nom o àlies")}<input name="name" maxlength="48" required value="${esc(c.name || "")}"></label>
  <label>${t("Contacto de prueba|Contacte de prova")}<input name="contact" maxlength="90" value="${esc(c.contact || "")}"></label>
+ <label>WhatsApp (+34…)<input name="phone" type="tel" value="${esc(c.phone || "")}" oninput="this.form.elements.consent.checked=false"></label>
+ <label><input type="checkbox" name="consent" ${c.consent ? "checked" : ""}> ${t("Autorización expresa para ofertas de WhatsApp|Autorització expressa per a ofertes de WhatsApp")} ${c.consent ? esc(c.consent.slice(0, 10)) : ""}</label>
  <label>${t("Preferencias y notas internas|Preferències i notes internes")}<textarea name="notes" rows="2" maxlength="600">${esc(c.notes || "")}</textarea></label>
  <label>${t("Próximo seguimiento|Pròxim seguiment")}<input type="date" name="due" value="${c.due || ""}"></label>
  <button class="cta">${t("Guardar ficha|Desa la fitxa")}</button></form>
  ${
    !id
      ? ""
-     : `<h3>${t("Historial|Historial")} · ${c.tickets.length}</h3>
+     : `${clubCard(c)}<h3>${t("Historial|Historial")} · ${c.tickets.length}</h3>
  ${orders
    .filter((o) => c.tickets.includes(o.id))
    .map(

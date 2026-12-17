@@ -1,5 +1,7 @@
 # UTOPPING Café · Viladecans
 
+**CRM de negocio** · [Guía de finanzas, inventario, fidelización, campañas y equipo](docs/negocio.md) · Ejecuta `npm run demo` con Node.js 24 para probar los perfiles.
+
 **Del vídeo de un croissant a un pedido listo para recoger.** Una propuesta para que quien descubre UTOPPING en redes pueda elegir sus toppings o reservar una fruta helada desde el móvil, y para que el equipo sepa qué preparar y a qué hora.
 
 [Ver el personalizador en vídeo · 10 s](docs/personalizador.mp4) · [Presentar la demo en 90 segundos](docs/demo.md) · [Probar las reservas](docs/reservas.md) · [Hoja de ruta](docs/hoja-de-ruta.md)

@@ -96,9 +96,15 @@ function actions(o) {
 }
 async function signIn(e) {
   e.preventDefault();
-  const result = await api("login", { pin: $("#passcode").value });
+  const result = await api("login", {
+    pin: $("#passcode").value,
+    username: $("#username").value.trim(),
+  });
   session = result.session;
-  if (location.hash === "#crm") await openCRM();
+  staffRole = result.role;
+  panelTab = "queue";
+  panelFilter = "open";
+  if (staffRole !== "bar" && location.hash === "#crm") await openCRM();
   else await admin();
 }
 function panelCard(o) {
@@ -117,14 +123,14 @@ function panelCard(o) {
  <button onclick="action('cancel','${o.id}')">${t("Cancelar|Cancel·la")}</button></div>`
      : ""
  }
- ${o.review ? `<p>${"★".repeat(o.review.stars)} ${esc(o.review.text)}</p><button class="outline" onclick="action('${o.review.show ? "hide" : "publish"}','${o.id}')">${o.review.show ? t("Ocultar|Amaga") : t("Publicar")}</button>` : ""}</div>`;
+ ${o.review && staffRole !== "bar" ? `<p>${"★".repeat(o.review.stars)} ${esc(o.review.text)}</p><button class="outline" onclick="action('${o.review.show ? "hide" : "publish"}','${o.id}')">${o.review.show ? t("Ocultar|Amaga") : t("Publicar")}</button>` : ""}</div>`;
 }
 async function admin(refresh = false) {
   if (!days(true).includes(day)) day = days()[0];
   if (!offline && !session) {
     show(
       "Acceso del equipo|Accés de l’equip",
-      `<form onsubmit="signIn(event)"><label>PIN<input type="password" id="passcode" autocomplete="current-password" required></label><button class="cta">${t("Entrar|Entra")}</button></form>`,
+      `<form onsubmit="signIn(event)"><label>${t("Usuario · vacío para titular|Usuari · buit per al titular")}<input id="username" autocomplete="username"></label><label>PIN / ${t("Contraseña|Contrasenya")}<input type="password" id="passcode" autocomplete="current-password" required></label><button class="cta">${t("Entrar|Entra")}</button></form>`,
     );
     return;
   }
@@ -179,7 +185,9 @@ async function admin(refresh = false) {
  ${closed ? `<p>${t("Día cerrado para nuevas reservas|Dia tancat per a noves reserves")}</p>` : ""}
  <div class="tabs">${[
    ["queue", "Reservas|Reserves"],
-   ["limits", "Cupos y horarios|Límits i horaris"],
+   ...(staffRole === "bar"
+     ? []
+     : [["limits", "Cupos y horarios|Límits i horaris"]]),
  ]
    .map(
      ([id, label]) =>
@@ -187,7 +195,7 @@ async function admin(refresh = false) {
    )
    .join(
      "",
-   )}<button onclick="openCRM()">CRM · ${t("Clientes|Clients")}</button></div>`;
+   )}${staffRole === "bar" ? "" : `<button onclick="openCRM()">CRM · ${t("Clientes|Clients")}</button>`}</div>`;
   let body = "";
   if (panelTab === "limits") {
     const fields = (limits, usage, names, prefix) =>

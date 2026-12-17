@@ -12,6 +12,7 @@
     "test": "node --test tests/*.cjs",
     "build": "npm run offline",
     "offline": "node scripts/offline.cjs",
-    "progreso": "node scripts/progreso.cjs"
+    "progreso": "node scripts/progreso.cjs",
+    "demo": "node scripts/demo.cjs"
   }
 }

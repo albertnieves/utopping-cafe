@@ -49,7 +49,21 @@ function manageClients(clients, orders, a) {
           new Date(due).toISOString().slice(0, 10) !== due))
     )
       throw Error("invalid");
+    const phone = a.phone ?? "";
+    if (
+      typeof phone !== "string" ||
+      (phone && !/^\+[1-9]\d{7,14}$/.test(phone)) ||
+      (!phone && a.consent)
+    )
+      throw Error("invalid");
+    const consent =
+      a.consent === "on"
+        ? (client?.phone === phone && client.consent) ||
+          new Date().toISOString()
+        : null;
     const fields = {
+      phone,
+      consent,
       name: name.trim(),
       contact: contact.trim(),
       notes: notes.trim(),

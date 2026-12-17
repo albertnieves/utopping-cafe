@@ -17,7 +17,9 @@ function days(history = false) {
   return dates;
 }
 const hours = ["10:00", "11:30", "16:30", "18:00", "19:00"];
+const bizOps = ["product", "expense", "redeem", "campaign", "draft"];
 const crmOps = [
+  ...bizOps,
   "crm",
   "saveClient",
   "linkTicket",
@@ -49,9 +51,24 @@ function apply(db, a, staff = false) {
   if (staffOps.includes(a.op) && !staff) throw Error("auth");
 
   if (crmOps.includes(a.op)) {
+    const biz =
+      typeof module !== "undefined"
+        ? require("./business.js")
+        : { businessState, businessAction };
+    const business = (db.business ??= biz.businessState());
+    if (bizOps.includes(a.op))
+      return biz.businessAction(
+        business,
+        (db.clients ??= []),
+        db.orders,
+        a,
+        days(true)[14],
+      );
     const manage =
       typeof module !== "undefined" ? require("./crm.js") : manageClients;
-    return manage((db.clients ??= []), db.orders, a);
+    const result = manage((db.clients ??= []), db.orders, a);
+    if (a.op === "crm") result.business = business;
+    return result;
   }
   const { day, op, id, key } = a,
     valid = days();
@@ -226,6 +243,17 @@ function apply(db, a, staff = false) {
       else throw Error("invalid");
     }
   }
+  if (op === "done") {
+    const biz =
+      typeof module !== "undefined"
+        ? require("./business.js")
+        : { businessState, recordSale };
+    biz.recordSale(
+      (db.business ??= biz.businessState()),
+      order,
+      days(true)[14],
+    );
+  }
   if (op === "mine") return { order: orders.find((o) => o.key === key && key) };
   if (op === "admin")
     return {
@@ -254,4 +282,4 @@ function apply(db, a, staff = false) {
   return {};
 }
 if (typeof module !== "undefined")
-  module.exports = { apply, staffOps, crmOps, days, hours };
+  module.exports = { apply, staffOps, crmOps, bizOps, days, hours };

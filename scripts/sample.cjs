@@ -1,5 +1,17 @@
 function seed(run, dates) {
   const day = dates[15];
+  const runBiz = (op, args) =>
+    run({
+      op,
+      day,
+      ...args,
+      version: run({ op: "crm", day }).business.version,
+    });
+  const b = run({ op: "crm", day }).business;
+  b.products.forEach((p, index) =>
+    runBiz("product", { ...p, index, stock: index === 0 ? 8 : 12 }),
+  );
+  runBiz("expense", { label: "Envases", value: 350 });
   for (const [i, name] of ["Laia", "Pol", "Júlia", "Marc", "Nora"].entries()) {
     const order = run({
       day,
@@ -25,6 +37,21 @@ function seed(run, dates) {
       due: [dates[14], dates[15], "", dates[17]][i],
     });
     run({ op: "linkTicket", day, id, revision: 1, ticket: order.id });
+    for (let n = 0; n < [3, 2, 1, 1][i]; n++) {
+      const item = run({
+        op: "book",
+        day,
+        name,
+        key: crypto.randomUUID().replaceAll("-", ""),
+        q: [0, 0, 0, 0, 0, 0],
+        time: order.time,
+        basket: [[i, 1, 2, n + 1]],
+        mode: "pickup",
+      }).order;
+      run({ op: "linkTicket", day, id, revision: 2 + n, ticket: item.id });
+      for (const op of ["accept", "ready", "done"])
+        run({ op, day, id: item.id });
+    }
   }
 }
 module.exports = seed;

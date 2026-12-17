@@ -13,30 +13,34 @@ const pin =
 const db = storage(process.env.DB_FILE || path.join(data, "utopping.sqlite"));
 const sessions = new Map(),
   failures = new Map();
-function login(ip, code) {
+function login(ip, code, username = "") {
   const now = Date.now();
   for (const [k, v] of failures) if (v.until <= now) failures.delete(k);
-  for (const [k, v] of sessions) if (v <= now) sessions.delete(k);
+  for (const [k, v] of sessions) if (v.expires <= now) sessions.delete(k);
   const attempts = failures.get(ip) || { count: 0, until: now + 60000 };
   if (attempts.count >= 6) throw Error("rate");
-  if (
-    typeof code !== "string" ||
-    Buffer.byteLength(code) !== Buffer.byteLength(pin) ||
-    !crypto.timingSafeEqual(Buffer.from(code), Buffer.from(pin))
-  ) {
+  const role =
+    username === ""
+      ? typeof code === "string" &&
+        Buffer.byteLength(code) === Buffer.byteLength(pin) &&
+        crypto.timingSafeEqual(Buffer.from(code), Buffer.from(pin))
+        ? "owner"
+        : null
+      : db.employees.verify(username, code);
+  if (!role) {
     attempts.count++;
     failures.set(ip, attempts);
     throw Error("auth");
   }
   failures.delete(ip);
   const session = crypto.randomBytes(32).toString("hex");
-  sessions.set(session, now + 8 * 3600000);
-  return { session };
+  sessions.set(session, { username, role, expires: now + 8 * 3600000 });
+  return { session, role };
 }
 const files = fs
   .readdirSync(web)
   .filter((n) =>
-    /^(index\.html|crm\.js|clients\.js|reservations\.js|toppings\.js|app\.js|logic\.js|style\.css|embla-carousel\.umd\.js|[a-z0-9]+\.(webp|ttf))$/.test(
+    /^(index\.html|business\.js|dashboard\.js|crm\.js|clients\.js|reservations\.js|toppings\.js|app\.js|logic\.js|style\.css|embla-carousel\.umd\.js|[a-z0-9]+\.(webp|ttf))$/.test(
       n,
     ),
   );
@@ -63,11 +67,41 @@ const server = http.createServer(async (req, res) => {
       const session = req.headers.authorization?.match(
         /^Bearer ([0-9a-f]{64})$/,
       )?.[1];
-      const staff = sessions.get(session) > Date.now();
+      const user = sessions.get(session);
+      const staff = !!user && user.expires > Date.now();
+      if (
+        staff &&
+        user.role === "bar" &&
+        ![
+          "login",
+          "logout",
+          "admin",
+          "accept",
+          "ready",
+          "done",
+          "cancel",
+          "public",
+          "book",
+          "mine",
+          "withdraw",
+          "move",
+          "review",
+        ].includes(a.op)
+      )
+        throw Error("forbidden");
       if (staffOps.includes(a.op) && !staff) throw Error("auth");
       let result;
-      if (a.op === "login") result = login(req.socket.remoteAddress, a.pin);
-      else if (a.op === "logout") {
+      if (a.op === "login")
+        result = login(req.socket.remoteAddress, a.pin, a.username);
+      else if (["employees", "saveEmployee", "removeEmployee"].includes(a.op)) {
+        if (!staff || user.role !== "owner") throw Error("forbidden");
+        if (a.op !== "employees") {
+          db.employees.change(a);
+          for (const [key, value] of sessions)
+            if (value.username === a.username) sessions.delete(key);
+        }
+        result = { employees: db.employees.list() };
+      } else if (a.op === "logout") {
         sessions.delete(session);
         result = {};
       } else result = db.execute(a, staff);
@@ -75,6 +109,7 @@ const server = http.createServer(async (req, res) => {
     } catch (e) {
       const status = {
         auth: 401,
+        forbidden: 403,
         rate: 429,
         stale: 409,
         stock: 409,

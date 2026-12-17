@@ -9,7 +9,7 @@ const $ = (s) => document.querySelector(s),
     "fruit2.webp",
     "fruit3.webp",
   ];
-const storeKey = window.crmDemo ? "utoppingCRMPreview1" : "utoppingCafeDB1";
+const storeKey = window.crmDemo ? "utoppingCRMPreview2" : "utoppingCafeDB1";
 let ca = false,
   day = days()[0],
   session = "",
@@ -90,7 +90,8 @@ function fail(e) {
         "Cupo insuficiente. Vuelve a elegir las unidades.|No hi ha prou unitats. Torna a triar.",
       limit:
         "El cupo debe cubrir las unidades reservadas y recogidas.|Cal cobrir les unitats reservades i recollides.",
-      auth: "PIN incorrecto.|PIN incorrecte.",
+      auth: "Acceso incorrecto o caducado.|Accés incorrecte o caducat.",
+      forbidden: "Sin permiso.|Sense permís.",
       invalid:
         "Revisa los datos o actualiza el panel.|Revisa les dades o actualitza el tauler.",
     }[e.message] ||
