@@ -14,17 +14,24 @@ do {
 } while (!(tomorrow.getUTCDay() % 6));
 const day = tomorrow.toISOString().slice(0, 10);
 let session;
-const call = async (op, extra = {}) =>
-  (
-    await fetch(url, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        ...(session ? { Authorization: "Bearer " + session } : {}),
-      },
-      body: JSON.stringify({ day, op, ...extra }),
-    })
-  ).json();
+const call = async (op, extra = {}) => {
+  const response = await fetch(url, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      ...(session ? { Cookie: session } : {}),
+    },
+    body: JSON.stringify({ day, op, ...extra }),
+  });
+  const data = await response.json();
+  if (op === "login" && response.ok) {
+    assert.equal(data.session, undefined);
+    const cookie = response.headers.get("set-cookie");
+    assert.match(cookie, /HttpOnly; SameSite=Strict/);
+    return { ...data, session: cookie.split(";")[0] };
+  }
+  return data;
+};
 test("Cupos, reservas, pedidos, autorización y moderación", async (t) => {
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
   t.after(() => server.close());

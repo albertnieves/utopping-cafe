@@ -76,6 +76,13 @@ async function dashboard(view) {
  <form class="bizCard" onsubmit="submitBiz(event,'expense')"><label>${t("Gasto de hoy|Despesa d’avui")}<input name="label" required maxlength="60"></label><label>€<input type="number" step=".01" min=".01" required name="value"></label><button class="cta">${t("Registrar gasto|Registra la despesa")}</button></form>
  ${expenses.map((e) => `<p>${e.day} · ${esc(e.label)} · ${euro(e.value)}</p>`).join("")}`;
     } else {
+      if (directory.metrics) {
+        const total = (key) =>
+          directory.metrics
+            .filter((m) => m.event === key && within(m))
+            .reduce((n, m) => n + m.n, 0);
+        html += `<h3>${t("Web · solo con permiso|Web · només amb permís")}</h3><div class="stats">${metric("Visitas|Visites", total("visit"))}${metric("Abrir reserva|Obrir reserva", total("reserve"))}${metric("Confirmaciones|Confirmacions", total("confirmed"))}</div>`;
+      }
       const sorted = (rows) =>
         rows.filter((r) => r[1]).sort((a, b) => b[1] - a[1]);
       const products = sorted(

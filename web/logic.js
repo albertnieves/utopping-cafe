@@ -135,6 +135,7 @@ function apply(db, a, staff = false) {
           (a.mode === "delivery" && !["A", "B", "C"].includes(a.zone))) ||
       typeof a.name !== "string" ||
       !a.name.trim() ||
+      /[\u0000-\u001f\u007f]|https?:\/\//i.test(a.name) ||
       a.name.length > 28 ||
       !/^\w{32}$/.test(String(key)) ||
       typeof key !== "string"
@@ -224,6 +225,7 @@ function apply(db, a, staff = false) {
         order.review ||
         typeof a.text !== "string" ||
         !a.text.trim() ||
+        /https?:\/\/|www\./i.test(a.text) ||
         a.text.length > 250 ||
         ![1, 2, 3, 4, 5].includes(a.stars)
       )

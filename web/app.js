@@ -21,8 +21,21 @@ let ca = false,
   nickname = "",
   time = hours[0];
 try {
-  mem = JSON.parse(localStorage[storeKey]) || mem;
-  keys = JSON.parse(localStorage["utoppingCafeKeys1" + offline]) || [];
+  if (offline) mem = JSON.parse(localStorage[storeKey]) || mem;
+  else if (localStorage.utoppingCafeKeys1false) {
+    const previous = JSON.parse(localStorage.utoppingCafeKeys1false);
+    const active = JSON.parse(sessionStorage.utoppingCafeKeys1false || "[]");
+    sessionStorage.utoppingCafeKeys1false = JSON.stringify(
+      [...new Set([...active, ...previous])].filter(
+        (k) => typeof k === "string" && /^\w{32}$/.test(k),
+      ),
+    );
+    localStorage.removeItem("utoppingCafeKeys1false");
+  }
+  keys =
+    JSON.parse(
+      (offline ? localStorage : sessionStorage)["utoppingCafeKeys1" + offline],
+    ) || [];
 } catch {}
 const t = (s) => s.split("|")[+ca] ?? s,
   fruit = (i) =>
@@ -104,6 +117,7 @@ window.addEventListener("unhandledrejection", (e) => {
 });
 async function api(op, args = {}) {
   const a = { op, day, ...args };
+  if (["book", "review"].includes(op)) a.website = $(".trap")?.value || "";
   if (["mine", "public", "review"].includes(op) && !days().includes(day))
     a.day = days()[0];
   if (offline) {
@@ -118,8 +132,8 @@ async function api(op, args = {}) {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      ...(session ? { Authorization: "Bearer " + session } : {}),
     },
+    credentials: session || op === "login" ? "same-origin" : "omit",
     body: JSON.stringify(a),
   });
   const data = await r.json();
@@ -167,6 +181,16 @@ function language(toggle = true) {
   document.title = ca
     ? "Utopping · Viladecans | Cafè Mieludo i fruites gelades"
     : "Utopping · Viladecans | Café Mieludo y frutas heladas";
+  document
+    .querySelectorAll('a[href^="/"][onclick^="legalLink"]')
+    .forEach(
+      (a) =>
+        (a.href =
+          (ca ? "/ca/" : "/") + a.getAttribute("href").split("/").pop()),
+    );
+  $(".art > img").alt = t(
+    "Café Mieludo en una taza naranja de Utopping|Cafè Mieludo en una tassa taronja d’Utopping",
+  );
   $("#lang").innerHTML = ca ? "ES / <b>CA</b>" : "<b>ES</b> / CA";
   document
     .querySelectorAll("[data-t]")
@@ -174,7 +198,7 @@ function language(toggle = true) {
   $("#cards").innerHTML = images
     .map(
       (src, i) =>
-        `<article><button onclick="book(${i})"><img src="${src}" style="object-position:${i ? "center" : "85% center"}" alt="${fruit(i)}"></button><div class="row"><h3>${fruit(i)}</h3><button class="outline" style="width:auto" onclick="book(${i})">${t("Reservar|Reserva")} ↗</button></div></article>`,
+        `<article><button onclick="book(${i})"><img src="${src}" style="object-position:${i ? "center" : "85% center"}" loading="lazy" decoding="async" alt="${t("Fruta helada de|Fruita gelada de")} ${fruit(i)}"></button><div class="row"><h3>${fruit(i)}</h3><button class="outline" style="width:auto" onclick="book(${i})">${t("Reservar|Reserva")} ↗</button></div></article>`,
     )
     .join("");
   if (carousel) carousel.reInit();
@@ -198,6 +222,7 @@ async function opinions() {
     `<button class="outline" onclick="mine()">${t("Mis reservas|Les meves reserves")} ↗</button>`;
 }
 function book(i) {
+  measure("reserve");
   quantity = images.map(() => 0);
   if (i !== undefined) quantity[i] = 1;
   requestKey = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) =>
@@ -224,7 +249,7 @@ function items() {
   $("#items").innerHTML = quantity
     .map(
       (q, i) =>
-        `<div class="row item"><img src="${images[i]}" alt=""><div><b>${fruit(i)}</b><small>${available[i] ? available[i] + " " + t("disponibles") : t("Agotado|Esgotat")}</small></div><div class="step"><button aria-label="− ${fruit(i)}" ${q ? "" : "disabled"} onclick="quantity[${i}]--;items()">−</button>${q}<button aria-label="+ ${fruit(i)}" ${q >= Math.min(10, available[i]) ? "disabled" : ""} onclick="quantity[${i}]++;items()">+</button></div></div>`,
+        `<div class="row item"><img src="${images[i]}" alt="${fruit(i)}"><div><b>${fruit(i)}</b><small>${available[i] ? available[i] + " " + t("disponibles") : t("Agotado|Esgotat")}</small></div><div class="step"><button aria-label="− ${fruit(i)}" ${q ? "" : "disabled"} onclick="quantity[${i}]--;items()">−</button>${q}<button aria-label="+ ${fruit(i)}" ${q >= Math.min(10, available[i]) ? "disabled" : ""} onclick="quantity[${i}]++;items()">+</button></div></div>`,
     )
     .join("");
   $("#next").disabled = !quantity.some(Boolean) || !slotsLeft.some(Boolean);
@@ -233,7 +258,7 @@ function items() {
 function details() {
   show(
     "Elige hora|Tria hora",
-    `<p>2 / 2 · ${date(day)}<br>${summary({ q: quantity })}</p><form onsubmit="submitOrder(event)">${slotPicker(slotsLeft)}<label>${t("Alias para la recogida|Àlies per a la recollida")}<input id="name" maxlength="28" value="${esc(nickname)}" placeholder="Alex" required oninput="nickname=this.value"></label><p>${t("Usa un alias de prueba. Esta demo no envía pedidos al local.|Utilitza un àlies de prova. Aquesta demo no envia comandes al local.")}</p><button class="cta">${t("Confirmar reserva de prueba|Confirmar reserva de prova")}</button></form><button class="more" onclick="choose()">← ${t("Cambiar frutas|Canviar fruites")}</button>`,
+    `<p>2 / 2 · ${date(day)}<br>${summary({ q: quantity })}</p><form onsubmit="submitOrder(event)"><input name="website" class="trap" tabindex="-1" aria-hidden="true" autocomplete="off">${slotPicker(slotsLeft)}<label>${t("Alias para la recogida|Àlies per a la recollida")}<input id="name" maxlength="28" value="${esc(nickname)}" placeholder="Alex" required oninput="nickname=this.value"></label><p>${t("Usa un alias de prueba. Esta demo no envía pedidos al local.|Utilitza un àlies de prova. Aquesta demo no envia comandes al local.")}</p><button class="cta">${t("Confirmar reserva de prueba|Confirmar reserva de prova")}</button></form><button class="more" onclick="choose()">← ${t("Cambiar frutas|Canviar fruites")}</button>`,
   );
 }
 async function submitOrder(e) {
@@ -247,6 +272,7 @@ async function submitOrder(e) {
       q: [...quantity],
       time,
     });
+    measure("confirmed");
     remember(order.key);
     nickname = "";
     await mine();
@@ -293,7 +319,7 @@ async function mine(refresh = false) {
 function review(id, k) {
   show(
     "Tu opinión|La teva opinió",
-    `<form onsubmit="event.preventDefault();sendReview('${id}',${k})"><p>${t("Se publicará sin tu alias tras la revisión. Evita datos personales.|Es publicarà sense àlies després de la revisió. Evita dades personals.")}</p><select id="stars">${[5, 4, 3, 2, 1].map((n) => `<option value="${n}">${"★".repeat(n)}</option>`).join("")}</select><textarea id="txt" rows="4" required maxlength="250"></textarea><button class="cta">${t("Enviar reseña|Enviar ressenya")}</button></form>`,
+    `<form onsubmit="event.preventDefault();sendReview('${id}',${k})"><input name="website" class="trap" tabindex="-1" aria-hidden="true" autocomplete="off"><p>${t("Se publicará sin tu alias tras la revisión. Evita datos personales.|Es publicarà sense àlies després de la revisió. Evita dades personals.")}</p><select aria-label="Estrellas / Estrelles" id="stars">${[5, 4, 3, 2, 1].map((n) => `<option value="${n}">${"★".repeat(n)}</option>`).join("")}</select><textarea aria-label="Reseña / Ressenya" id="txt" rows="4" required maxlength="250"></textarea><button class="cta">${t("Enviar reseña|Enviar ressenya")}</button></form>`,
   );
 }
 async function sendReview(id, k) {
@@ -478,7 +504,7 @@ async function checkout(start = false) {
  <div class="ticket">${basket.map(combo).join("<br>")}<br><b>Subtotal · ${price(basket)}</b></div>
  ${home ? `<a class="cta" target="_blank" rel="noopener" href="https://www.just-eat.es/restaurants-utopping-viladecans/menu">${t("Pedir en Just Eat ↗|Demana a Just Eat ↗")}</a><small>${t("Comprueba la carta en Just Eat. Las fresas y el cheesecake solo están disponibles en esta demo. El carrito no se transfiere.|Comprova la carta a Just Eat. Les maduixes i el cheesecake només estan disponibles en aquesta demo. La cistella no es transfereix.")}</small><br><a class="more" target="_blank" rel="noopener" href="https://www.ubereats.com/es/search?q=utopping">${t("Buscar en Uber Eats ↗|Cercar a Uber Eats ↗")}</a>` : "Sant Isidre, 14 · Viladecans"}
  <p>${t("Simulación sin cobro ni envío al local. Usa un alias ficticio.|Simulació sense cobrament ni enviament al local. Fes servir un àlies fictici.")}</p>
- <form onsubmit="sendBakery(event)">${home ? `<label>${t("Dirección de prueba|Adreça de prova")}<select id="zone" onchange="zone=this.value">${["A", "B", "C"].map((v, i) => `<option value="${v}" ${zone === v ? "selected" : ""}>${v} · Carrer de la Demo, ${i + 1} · Viladecans</option>`).join("")}</select></label>` : ""}
+ <form onsubmit="sendBakery(event)"><input name="website" class="trap" tabindex="-1" aria-hidden="true" autocomplete="off">${home ? `<label>${t("Dirección de prueba|Adreça de prova")}<select id="zone" onchange="zone=this.value">${["A", "B", "C"].map((v, i) => `<option value="${v}" ${zone === v ? "selected" : ""}>${v} · Carrer de la Demo, ${i + 1} · Viladecans</option>`).join("")}</select></label>` : ""}
  ${selectDay("checkout()").replace(t("Día de recogida|Dia de recollida"), t("Fecha|Data"))}
  ${free.some(Boolean) ? slotPicker(free) : t("Sin turnos. Elige otro día.|Sense torns. Tria un altre dia.")}
  <label>${t("Alias|Àlies")}<input id="name" required maxlength="28" value="${esc(nickname)}" oninput="nickname=this.value"></label>
@@ -500,6 +526,7 @@ async function sendBakery(e) {
       mode,
       zone,
     });
+    measure("confirmed");
     remember(order.key);
     nickname = "";
     basket = [];

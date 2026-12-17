@@ -1,3 +1,22 @@
+const site = require("./site.cjs");
+const requests = new Map();
+function throttle(ip, a) {
+  const budget = {
+    book: 12,
+    review: 8,
+    withdraw: 20,
+    move: 20,
+    metric: 60,
+    login: 20,
+  };
+  const key = ip + "-" + a.op;
+  if (!Object.hasOwn(budget, a.op)) return;
+  const now = Date.now();
+  for (const [k, v] of requests) if (v.until <= now) requests.delete(k);
+  const bucket = requests.get(key) || { count: 0, until: now + 60000 };
+  requests.set(key, bucket);
+  if (++bucket.count > budget[a.op]) throw Error("rate");
+}
 const http = require("node:http"),
   fs = require("node:fs"),
   storage = require("./storage.cjs"),
@@ -13,6 +32,11 @@ const pin =
 const db = storage(process.env.DB_FILE || path.join(data, "utopping.sqlite"));
 const sessions = new Map(),
   failures = new Map();
+setInterval(() => {
+  const now = Date.now();
+  for (const map of [failures, requests, sessions])
+    for (const [k, v] of map) if ((v.expires ?? v.until) <= now) map.delete(k);
+}, 10000).unref();
 function login(ip, code, username = "") {
   const now = Date.now();
   for (const [k, v] of failures) if (v.until <= now) failures.delete(k);
@@ -40,11 +64,22 @@ function login(ip, code, username = "") {
 const files = fs
   .readdirSync(web)
   .filter((n) =>
-    /^(index\.html|business\.js|dashboard\.js|crm\.js|clients\.js|reservations\.js|toppings\.js|app\.js|logic\.js|style\.css|embla-carousel\.umd\.js|[a-z0-9]+\.(webp|ttf))$/.test(
+    /^(favicon\.svg|compartir\.jpg|legal\.js|notice\.js|business\.js|dashboard\.js|crm\.js|clients\.js|reservations\.js|toppings\.js|app\.js|logic\.js|style\.css|embla-carousel\.umd\.js|[a-z0-9]+\.(webp|woff2))$/.test(
       n,
     ),
   );
-const server = http.createServer(async (req, res) => {
+async function handler(req, res) {
+  if (site.prod) {
+    res.setHeader("Strict-Transport-Security", "max-age=31536000");
+    res.setHeader(
+      "Content-Security-Policy",
+      "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; upgrade-insecure-requests",
+    );
+  }
+  res.setHeader(
+    "Permissions-Policy",
+    "camera=(), microphone=(), geolocation=()",
+  );
   res.setHeader("Cache-Control", "no-store");
   res.setHeader("Referrer-Policy", "no-referrer");
   res.setHeader("X-Content-Type-Options", "nosniff");
@@ -64,9 +99,25 @@ const server = http.createServer(async (req, res) => {
       }
       const a = JSON.parse(data);
       if (!a || typeof a.op !== "string") throw Error("invalid");
-      const session = req.headers.authorization?.match(
-        /^Bearer ([0-9a-f]{64})$/,
+      if (
+        req.headers["sec-fetch-site"] === "cross-site" ||
+        (site.prod && req.headers.origin && req.headers.origin !== site.base)
+      )
+        throw Error("forbidden");
+      throttle(req.socket.remoteAddress, a);
+      if (a.website) throw Error("invalid");
+      const session = req.headers.cookie?.match(
+        /(?:^|; *)utStaff=([0-9a-f]{64})(?:;|$)/,
       )?.[1];
+      const cookie = (value, ttl) =>
+        res.setHeader(
+          "Set-Cookie",
+          "utStaff=" +
+            value +
+            "; HttpOnly; SameSite=Strict; Path=/api; Max-Age=" +
+            ttl +
+            (site.prod ? "; Secure" : ""),
+        );
       const user = sessions.get(session);
       const staff = !!user && user.expires > Date.now();
       if (
@@ -91,9 +142,15 @@ const server = http.createServer(async (req, res) => {
         throw Error("forbidden");
       if (staffOps.includes(a.op) && !staff) throw Error("auth");
       let result;
-      if (a.op === "login")
-        result = login(req.socket.remoteAddress, a.pin, a.username);
-      else if (["employees", "saveEmployee", "removeEmployee"].includes(a.op)) {
+      if (a.op === "metric") result = db.metric(a.event);
+      else if (a.op === "login") {
+        const logged = login(req.socket.remoteAddress, a.pin, a.username);
+        sessions.delete(session);
+        cookie(logged.session, 28800);
+        result = { role: logged.role };
+      } else if (
+        ["employees", "saveEmployee", "removeEmployee"].includes(a.op)
+      ) {
         if (!staff || user.role !== "owner") throw Error("forbidden");
         if (a.op !== "employees") {
           db.employees.change(a);
@@ -103,6 +160,7 @@ const server = http.createServer(async (req, res) => {
         result = { employees: db.employees.list() };
       } else if (a.op === "logout") {
         sessions.delete(session);
+        cookie("", 0);
         result = {};
       } else result = db.execute(a, staff);
       res.end(JSON.stringify(result));
@@ -119,6 +177,7 @@ const server = http.createServer(async (req, res) => {
         date: 400,
         limit: 409,
       };
+      if (e.message === "rate") res.setHeader("Retry-After", "60");
       const known = Object.hasOwn(status, e.message);
       res.statusCode = known
         ? status[e.message]
@@ -139,28 +198,37 @@ const server = http.createServer(async (req, res) => {
     }
     return;
   }
-  const file = req.url === "/" ? "index.html" : req.url.slice(1);
-  if (!files.includes(file)) {
-    res.writeHead(404);
-    return res.end();
-  }
-  res.setHeader(
-    "Content-Type",
-    {
-      js: "text/javascript",
-      html: "text/html",
-      css: "text/css",
-      ttf: "font/ttf",
-      webp: "image/webp",
-    }[file.split(".").pop()],
-  );
-  res.end(fs.readFileSync(path.join(web, file)));
-});
+  return site.route(req, res, web, files);
+}
+const server = site.prod
+  ? require("node:https").createServer(
+      {
+        key: fs.readFileSync(process.env.TLS_KEY),
+        cert: fs.readFileSync(process.env.TLS_CERT),
+        minVersion: "TLSv1.2",
+      },
+      handler,
+    )
+  : http.createServer(handler);
 if (require.main === module) {
   const host = process.env.HOST || "127.0.0.1";
-  server.listen(Number(process.env.PORT || 3286), host, () => {
-    console.log("UTOPPING · http://" + host + ":" + server.address().port);
-    console.log("PIN del panel de demostración", pin);
-  });
+  if (site.prod)
+    http
+      .createServer(site.redirect)
+      .listen(Number(process.env.HTTP_PORT || 80), host);
+  server.listen(
+    Number(process.env.PORT || (site.prod ? 443 : 3286)),
+    host,
+    () => {
+      console.log(
+        "UTOPPING · " +
+          (site.prod
+            ? site.base
+            : "http://" + host + ":" + server.address().port),
+      );
+      if (!process.env.STAFF_PIN)
+        console.log("PIN del panel de demostración", pin);
+    },
+  );
 }
 module.exports = server;

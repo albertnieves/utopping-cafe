@@ -14,6 +14,7 @@ function storage(filename) {
  );
  CREATE INDEX IF NOT EXISTS reservation_day ON reservations(day);
  CREATE INDEX IF NOT EXISTS reservation_review ON reservations(visible);
+ CREATE TABLE IF NOT EXISTS metrics(day TEXT,event TEXT,n INTEGER NOT NULL,PRIMARY KEY(day,event));
  CREATE TABLE IF NOT EXISTS business(id INTEGER PRIMARY KEY, payload TEXT NOT NULL);
  CREATE TABLE IF NOT EXISTS employees(username TEXT PRIMARY KEY, role TEXT, salt TEXT, hash TEXT);
  CREATE TABLE IF NOT EXISTS clients(id TEXT PRIMARY KEY, profile TEXT NOT NULL);
@@ -112,7 +113,12 @@ function storage(filename) {
           return result;
         }
         const result = manageClients(clients, orders, a);
-        if (op === "crm") result.business = loadBusiness();
+        if (op === "crm") {
+          result.business = loadBusiness();
+          result.metrics = db
+            .prepare("SELECT day,event,n FROM metrics ORDER BY day DESC")
+            .all();
+        }
         if (op === "deleteClient")
           db.prepare("DELETE FROM clients WHERE id=?").run(a.id);
         else if (op !== "crm")
@@ -188,6 +194,14 @@ function storage(filename) {
   }
   return {
     execute,
+    metric(event) {
+      if (!["visit", "reserve", "confirmed"].includes(event))
+        throw Error("invalid");
+      db.prepare(
+        "INSERT INTO metrics VALUES(?,?,1) ON CONFLICT(day,event) DO UPDATE SET n=n+1",
+      ).run(days(true)[14], event);
+      return {};
+    },
     employees: require("./employees.cjs")(db),
     close: () => db.close(),
   };

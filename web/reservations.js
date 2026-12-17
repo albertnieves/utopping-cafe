@@ -33,7 +33,8 @@ function slotPicker(free) {
 function remember(key) {
   if (!keys.includes(key)) keys.unshift(key);
   try {
-    localStorage["utoppingCafeKeys1" + offline] = JSON.stringify(keys);
+    (offline ? localStorage : sessionStorage)["utoppingCafeKeys1" + offline] =
+      JSON.stringify(keys);
   } catch {}
 }
 async function withdraw(k, id) {
@@ -100,7 +101,7 @@ async function signIn(e) {
     pin: $("#passcode").value,
     username: $("#username").value.trim(),
   });
-  session = result.session;
+  session = true;
   staffRole = result.role;
   panelTab = "queue";
   panelFilter = "open";

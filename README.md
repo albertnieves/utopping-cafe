@@ -1,5 +1,7 @@
 # UTOPPING Café · Viladecans
 
+[Preparación para publicar, privacidad, seguridad y rendimiento](docs/publicacion.md)
+
 **CRM de negocio** · [Guía de finanzas, inventario, fidelización, campañas y equipo](docs/negocio.md) · Ejecuta `npm run demo` con Node.js 24 para probar los perfiles.
 
 **Del vídeo de un croissant a un pedido listo para recoger.** Una propuesta para que quien descubre UTOPPING en redes pueda elegir sus toppings o reservar una fruta helada desde el móvil, y para que el equipo sepa qué preparar y a qué hora.

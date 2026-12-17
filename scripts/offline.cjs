@@ -17,17 +17,23 @@ page = page.replace(
     read(file).replaceAll("</script>", "<\\/script>") +
     "</script>",
 );
-const files = fs.readdirSync(web).filter((name) => /\.(webp|ttf)$/.test(name));
+const files = fs
+  .readdirSync(web)
+  .filter((name) => /\.(webp|woff2|svg)$/.test(name));
 const data = new Map(
   files.map((file) => [
     file,
     "data:" +
-      (file.endsWith(".ttf") ? "font/ttf" : "image/webp") +
+      (file.endsWith(".woff2")
+        ? "font/woff2"
+        : file.endsWith(".svg")
+          ? "image/svg+xml"
+          : "image/webp") +
       ";base64," +
       fs.readFileSync(path.join(web, file)).toString("base64"),
   ]),
 );
-page = page.replace(/\b[a-z0-9]+\.(?:webp|ttf)\b/g, (name) => {
+page = page.replace(/\b[a-z0-9]+\.(?:webp|woff2|svg)\b/g, (name) => {
   if (!data.has(name)) throw new Error("Falta " + name);
   return data.get(name);
 });

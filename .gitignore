@@ -5,3 +5,7 @@ dist/
 .env*
 .DS_Store
 *.log
+*.pem
+*.key
+*.p12
+*.pfx

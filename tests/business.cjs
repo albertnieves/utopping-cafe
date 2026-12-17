@@ -52,17 +52,27 @@ test("Permisos de barra, responsable y revocación inmediata", async (t) => {
   const server = require("../system/server.cjs");
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
   t.after(() => server.close());
-  const call = async (op, session = "", args = {}) =>
-    (
-      await fetch("http://127.0.0.1:" + server.address().port + "/api", {
+  const call = async (op, session = "", args = {}) => {
+    const response = await fetch(
+      "http://127.0.0.1:" + server.address().port + "/api",
+      {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: "Bearer " + session,
+          Cookie: session,
         },
         body: JSON.stringify({ op, day: days()[0], ...args }),
-      })
-    ).json();
+      },
+    );
+    const data = await response.json();
+    if (op === "login" && response.ok) {
+      assert.equal(data.session, undefined);
+      const cookie = response.headers.get("set-cookie");
+      assert.match(cookie, /HttpOnly; SameSite=Strict/);
+      return { ...data, session: cookie.split(";")[0] };
+    }
+    return data;
+  };
   const owner = (await call("login", "", { pin: process.env.STAFF_PIN }))
     .session;
   for (const role of ["bar", "manager"]) {
